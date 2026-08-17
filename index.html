@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#5B9A47">
+<title>Kiwi Study</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kiwi Study">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Jua&family=Gowun+Dodum&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-deep:#5B9A47;
+    --green-leaf:#9CCB5A;
+    --green-soft:#E9F3DA;
+    --cream:#F6F4E9;
+    --card:#FFFFFF;
+    --kiwi-brown:#B27B4A;
+    --kiwi-brown-dark:#8C5C33;
+    --accent-yellow:#E7B93F;
+    --ink:#374A2E;
+    --ink-soft:#6E7C61;
+    --danger:#D9705A;
+    --radius:18px;
+    --shadow: 0 4px 14px rgba(91,154,71,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Nunito','Gowun Dodum',sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2','Jua',sans-serif;
+    color:var(--green-deep);
+    margin:0;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--cream);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    padding-bottom:82px;
+  }
+  header.topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 18px 6px;
+  }
+  header.topbar .brand{display:flex;align-items:center;gap:8px;}
+  header.topbar .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent-yellow);}
+  header.topbar h1{font-size:20px;font-weight:700;}
+  header.topbar button.icon-btn{
+    background:var(--card);border:none;border-radius:12px;width:38px;height:38px;
+    display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);
+    cursor:pointer;color:var(--green-deep);
+  }
+  main{flex:1;padding:8px 18px 20px;}
+
+  /* ---------- Bottom Nav ---------- */
+  nav.bottomnav{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:480px;
+    background:var(--card);
+    display:flex;justify-content:space-around;align-items:center;
+    padding:10px 6px calc(10px + env(safe-area-inset-bottom));
+    box-shadow:0 -4px 16px rgba(31,77,54,0.10);
+    border-radius:22px 22px 0 0;
+    z-index:50;
+  }
+  nav.bottomnav button{
+    background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+    color:var(--ink-soft);font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;
+    cursor:pointer;padding:4px 8px;border-radius:12px;transition:.15s;
+  }
+  nav.bottomnav button.active{color:var(--green-deep);background:var(--green-soft);}
+  nav.bottomnav svg{width:22px;height:22px;}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:16px;
+    box-shadow:var(--shadow);margin-bottom:14px;
+  }
+  .card h2{font-size:15px;margin-bottom:10px;}
+  .row{display:flex;align-items:center;justify-content:space-between;}
+  .muted{color:var(--ink-soft);font-size:13px;}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;background:var(--green-soft);
+    color:var(--green-deep);font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px;
+  }
+  button.primary{
+    background:var(--green-deep);color:#fff;border:none;border-radius:12px;
+    padding:11px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;
+  }
+  button.secondary{
+    background:var(--green-soft);color:var(--green-deep);border:none;border-radius:12px;
+    padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;
+  }
+  input[type=text], input[type=number], select{
+    font-family:'Nunito','Gowun Dodum',sans-serif;border:2px solid var(--green-soft);border-radius:10px;
+    padding:9px 10px;font-size:14px;width:100%;background:#fff;color:var(--ink);
+  }
+  input[type=color]{border:none;width:44px;height:36px;padding:0;border-radius:8px;cursor:pointer;background:none;}
+  input:focus, select:focus{outline:none;border-color:var(--green-leaf);}
+
+  /* ---------- Home / Kiwi ---------- */
+  .kiwi-stage{
+    background:linear-gradient(180deg, #6FAD57 0%, var(--green-deep) 100%);
+    border-radius:24px;padding:20px 16px 14px;text-align:center;color:#fff;
+    box-shadow:var(--shadow);margin-bottom:16px;position:relative;overflow:hidden;
+  }
+  .kiwi-stage .leaf-bg{position:absolute;inset:0;opacity:.12;background:
+      radial-gradient(circle at 15% 20%, #fff 0 40px, transparent 41px),
+      radial-gradient(circle at 85% 80%, #fff 0 60px, transparent 61px);
+  }
+  .speech-bubble{
+    background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;
+    display:inline-block;font-weight:800;font-size:14px;margin-bottom:6px;
+    position:relative;box-shadow:0 3px 8px rgba(0,0,0,.15);
+  }
+  .speech-bubble:after{
+    content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+    border-width:8px 8px 0 8px;border-style:solid;border-color:#fff transparent transparent transparent;
+  }
+  #kiwi-total{font-size:28px;font-family:'Baloo 2';color:var(--accent-yellow);}
+  .kiwi-svg-wrap{width:170px;margin:6px auto 0;}
+  .kiwi-bob{animation:bob 2.6s ease-in-out infinite;transform-origin:center bottom;}
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-8px) rotate(-1.5deg);}
+  }
+  .kiwi-eye{animation:blink 4.2s ease-in-out infinite;transform-origin:center;}
+  @keyframes blink{
+    0%,92%,100%{transform:scaleY(1);}
+    95%{transform:scaleY(0.1);}
+  }
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .fortune-card{background:linear-gradient(135deg, #FFF9EC 0%, var(--green-soft) 100%);border:1px solid #EFE4C2;}
+  .fortune-label{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--green-deep);text-transform:uppercase;margin-bottom:6px;}
+  .fortune-text{font-family:'Baloo 2','Jua',sans-serif;font-size:16px;color:var(--ink);line-height:1.4;}
+  .stat-box{background:rgba(255,255,255,0.14);border-radius:14px;padding:10px;text-align:left;}
+  .stat-box .label{font-size:11px;opacity:.85;}
+  .stat-box .value{font-size:17px;font-weight:800;font-family:'Baloo 2';}
+
+  .subject-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .subject-swatch{width:12px;height:12px;border-radius:4px;flex-shrink:0;}
+  .subject-bar-track{flex:1;background:var(--green-soft);border-radius:8px;height:10px;overflow:hidden;}
+  .subject-bar-fill{height:100%;border-radius:8px;}
+  .subject-bar-time{font-size:12px;font-weight:700;width:74px;text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+
+  /* ---------- Mini kiwi (timer companion) ---------- */
+  .kiwi-mini-wrap{text-align:center;margin-bottom:6px;}
+  .kiwi-mini-wrap .speech-bubble{background:var(--green-soft);color:var(--green-deep);font-size:13px;}
+  .kiwi-mini-wrap .speech-bubble:after{border-color:var(--green-soft) transparent transparent transparent;}
+
+  /* ---------- To-do ---------- */
+  .date-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .date-nav button{background:var(--card);border:none;border-radius:10px;width:32px;height:32px;box-shadow:var(--shadow);cursor:pointer;color:var(--green-deep);font-weight:800;}
+  .todo-item{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--green-soft);}
+  .todo-item:last-child{border-bottom:none;}
+  .todo-check{width:22px;height:22px;border-radius:7px;border:2px solid var(--green-leaf);flex-shrink:0;cursor:pointer;}
+  .todo-check.done{background:var(--green-leaf);}
+  .todo-text{flex:1;font-weight:600;font-size:14px;}
+  .todo-text.done{text-decoration:line-through;color:var(--ink-soft);}
+  .todo-del{background:none;border:none;color:var(--danger);font-size:16px;cursor:pointer;padding:4px;}
+  .add-row{display:flex;gap:8px;margin-top:10px;}
+
+  /* ---------- Timetable (proportional fill) ---------- */
+  .timetable{display:flex;flex-direction:column;gap:0;margin-top:6px;}
+  .tt-row{display:flex;align-items:center;gap:8px;border-bottom:1px dashed #E4E9DE;padding:3px 0;}
+  .tt-time{width:52px;font-size:10px;color:var(--ink-soft);font-weight:700;flex-shrink:0;}
+  .tt-cells{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;}
+  .tt-slot{height:15px;border-radius:4px;background:#F0F2EA;overflow:hidden;display:flex;}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .legend .chip{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .legend .chip .sw{width:11px;height:11px;border-radius:4px;}
+
+  /* ---------- Calendar ---------- */
+  .month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .cal-dow{text-align:center;font-size:11px;font-weight:800;color:var(--ink-soft);padding-bottom:4px;}
+  .cal-cell{
+    aspect-ratio:1/1;border-radius:10px;background:#F0F2EA;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--ink-soft);
+    cursor:pointer;position:relative;
+  }
+  .cal-cell.today{outline:2px solid var(--green-leaf);}
+  .cal-cell .mins{font-size:9px;font-weight:800;margin-top:1px;}
+  .cal-cell.empty{background:transparent;cursor:default;}
+
+  /* ---------- Pomodoro ---------- */
+  .timer-ring-wrap{display:flex;justify-content:center;margin:14px 0 6px;}
+  .timer-display{font-family:'Baloo 2';font-size:44px;color:var(--green-deep);text-align:center;font-variant-numeric:tabular-nums;}
+  .timer-mode{text-align:center;font-weight:800;color:var(--green-leaf);font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+  .timer-controls{display:flex;gap:10px;justify-content:center;margin-top:14px;}
+  .timer-controls button{flex:1;max-width:130px;}
+
+  /* ---------- Weekly calendar (inspo style) ---------- */
+  .wk-header-card{padding:18px 16px;}
+  .wk-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .wk-title-block{text-align:left;}
+  .wk-script{font-family:'Baloo 2','Jua',sans-serif;font-size:28px;color:var(--green-deep);font-weight:600;}
+  .wk-caps{font-family:'Baloo 2','Jua',sans-serif;font-size:24px;letter-spacing:2px;color:var(--ink);font-weight:800;margin-left:6px;}
+  .wk-meta{text-align:right;font-size:12px;color:var(--ink-soft);}
+  .wk-meta-row{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-bottom:4px;}
+  .wk-meta-row label{font-weight:700;min-width:38px;text-align:right;}
+  .wk-meta-row input{border:none;border-bottom:1px solid var(--green-soft);background:transparent;font-size:12px;padding:2px 4px;width:100px;color:var(--ink);}
+  .wk-meta-row input:focus{outline:none;border-color:var(--green-leaf);}
+  .wk-grid{display:flex;min-width:760px;}
+  .wk-col{flex:1;min-width:105px;border-right:1px solid var(--green-soft);display:flex;flex-direction:column;}
+  .wk-col:last-child{border-right:none;}
+  .wk-day-head{
+    background:var(--green-soft);color:var(--green-deep);font-weight:800;font-size:11px;
+    text-align:center;padding:10px 4px;letter-spacing:1px;border-bottom:1px solid var(--green-soft);
+  }
+  .wk-textarea{
+    flex:1;min-height:190px;border:none;resize:none;background:transparent;
+    font-family:'Nunito','Gowun Dodum',sans-serif;font-size:12px;padding:10px 8px;color:var(--ink);line-height:1.6;
+  }
+  .wk-textarea:focus{outline:none;background:var(--green-soft);}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(20,30,20,0.45);display:none;
+    align-items:flex-end;justify-content:center;z-index:100;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-sheet{
+    background:var(--cream);width:100%;max-width:480px;border-radius:22px 22px 0 0;
+    padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:80vh;overflow-y:auto;
+  }
+  .modal-sheet h2{margin-bottom:14px;}
+  .close-x{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;color:var(--ink-soft);cursor:pointer;}
+  .subject-row{display:flex;align-items:center;gap:10px;padding:8px 0;}
+  .subject-row .subject-swatch{width:20px;height:20px;border-radius:7px;}
+  .subject-row span{flex:1;font-weight:700;font-size:14px;}
+  .color-pick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+  .color-pick div{width:26px;height:26px;border-radius:8px;cursor:pointer;border:2px solid transparent;}
+  .color-pick div.sel{border-color:var(--ink);}
+  .hex-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
+  .hex-row input[type=text]{flex:1;}
+  .empty-state{text-align:center;padding:26px 10px;color:var(--ink-soft);}
+  .empty-state .emoji{font-size:32px;margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span><h1>Kiwi Study</h1></div>
+    <button class="icon-btn" onclick="openSubjectModal()" aria-label="Subjects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <main id="view"></main>
+
+  <nav class="bottomnav">
+    <button data-tab="home" onclick="switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+    <button data-tab="weekly" onclick="switchTab('weekly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Weekly</button>
+    <button data-tab="track" onclick="switchTab('track')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></svg>Tracker</button>
+    <button data-tab="calendar" onclick="switchTab('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendar</button>
+    <button data-tab="timer" onclick="switchTab('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
+  </nav>
+</div>
+
+<!-- Subject manager modal -->
+<div class="modal-overlay" id="subjectModal">
+  <div class="modal-sheet" style="position:relative;">
+    <button class="close-x" onclick="closeSubjectModal()">✕</button>
+    <h2>Subjects</h2>
+    <div id="subjectList"></div>
+    <div class="add-row" style="margin-top:12px;">
+      <input type="text" id="newSubjectName" placeholder="e.g. Math">
+      <button class="primary" onclick="addSubject()">Add</button>
+    </div>
+    <div class="color-pick" id="newSubjectColors"></div>
+    <div class="hex-row">
+      <input type="color" id="newSubjectHexPicker" value="#6FA95E" oninput="onHexPicker(this.value)">
+      <input type="text" id="newSubjectHexText" placeholder="#RRGGBB" maxlength="7" oninput="onHexText(this.value)">
+    </div>
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--green-soft);">
+      <h2 style="font-size:14px;">Backup your data</h2>
+      <div class="muted" style="margin-bottom:10px;">Your study history lives only on this device. Export a backup regularly (or before switching phones/browsers) so you never lose it.</div>
+      <div class="add-row">
+        <button class="secondary" style="flex:1;" onclick="exportData()">⬇ Export backup</button>
+        <label class="secondary" style="flex:1;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+          ⬆ Import backup
+          <input type="file" accept="application/json" style="display:none;" onchange="importDataFile(this)">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= DATA LAYER ================= */
+const DEFAULT_COLORS = [
+  '#7EC8E3','#4FA8D8','#2E86C1','#1B4F72','#3EC6C0','#1B9C85',
+  '#6FA95E','#8FCB5E','#3E8E41','#E7B93F','#F2C14E','#E8935A',
+  '#E8734F','#D9705A','#C0392B','#E38AAE','#C77DBB','#9B59B6',
+  '#7C6BB0','#8C6BB1','#B27B4A','#8C5C33','#8E8E8E','#4A4A4A'
+];
+const STORAGE_KEY = 'kiwiStudyData_v3';
+
+function loadData(){
+  let raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){ try{ return JSON.parse(raw); }catch(e){} }
+  return {
+    subjects:[
+      {id:'s1', name:'Math', color:'#6FA95E'},
+      {id:'s2', name:'English', color:'#E7B93F'},
+      {id:'s3', name:'Science', color:'#2E86C1'}
+    ],
+    todos:{},        // { 'YYYY-MM-DD': [{id,text,done,subjectId}] }
+    weekly:{},        // { 'YYYY-Www': { date:'', month:'', days:{sun:'',mon:'',...} } }
+    sessions:[],      // [{id, subjectId, date:'YYYY-MM-DD', startMin (0-1440, may be fractional), durSec}]
+    pomo:{work:25, brk:5}
+  };
+}
+let DATA = loadData();
+if(!DATA.sessions) DATA.sessions = [];
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); }
+
+/* ================= DATE HELPERS ================= */
+function fmtDate(d){ return d.toISOString().slice(0,10); }
+function today(){ return fmtDate(new Date()); }
+function addDays(dateStr, n){
+  let d = new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+n); return fmtDate(d);
+}
+function weekKey(dateStr){
+  let d = new Date(dateStr+'T00:00:00');
+  let onejan = new Date(d.getFullYear(),0,1);
+  let week = Math.ceil((((d - onejan) / 86400000) + onejan.getDay()+1)/7);
+  return d.getFullYear()+'-W'+week;
+}
+function niceDate(dateStr){
+  let d = new Date(dateStr+'T00:00:00');
+  return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'});
+}
+function hourLabel(h){
+  let ampm = h<12 ? 'AM':'PM';
+  let hh = h%12; if(hh===0) hh=12;
+  return hh+':00 '+ampm;
+}
+function timeLabel(h,m){
+  let ampm = h<12 ? 'AM':'PM';
+  let hh = h%12; if(hh===0) hh=12;
+  return hh+':'+String(m).padStart(2,'0')+' '+ampm;
+}
+// slot index 0..143 -> real hour/minute, starting 6:00 AM, wrapping through the full day
+function slotToTime(idx){
+  let hourOffset = Math.floor(idx/6);
+  let hour = (6+hourOffset)%24;
+  let minute = (idx%6)*10;
+  return {hour, minute};
+}
+function timeToSlotIndex(h,m){
+  let hourOffset = (h-6+24)%24;
+  let minOffset = Math.floor(m/10);
+  return hourOffset*6+minOffset;
+}
+
+/* ================= STATE ================= */
+let state = {
+  tab:'home',
+  trackDate: today(),
+  calMonth: new Date().getMonth(),
+  calYear: new Date().getFullYear(),
+  activeSlot: null,
+  weeklyKey: null,
+  timer: { mode:'work', secondsLeft: DATA.pomo.work*60, running:false, subjectId: DATA.subjects[0]?DATA.subjects[0].id:null, interval:null, segmentStart:null },
+  stopwatch: { seconds:0, running:false, subjectId: DATA.subjects[0]?DATA.subjects[0].id:null, interval:null, segmentStart:null }
+};
+
+/* ================= SUBJECT / TIME HELPERS ================= */
+function subjectById(id){ return DATA.subjects.find(s=>s.id===id); }
+
+// Commit a finished (or paused) segment of real study time to the log.
+function commitSession(subjectId, startDate, endDate){
+  if(!subjectId || !startDate || !endDate) return;
+  const durSec = Math.round((endDate.getTime()-startDate.getTime())/1000);
+  if(durSec<=0) return;
+  const dateStr = fmtDate(startDate);
+  const startMin = startDate.getHours()*60+startDate.getMinutes()+startDate.getSeconds()/60;
+  DATA.sessions.push({id:'sg'+Date.now()+Math.random().toString(36).slice(2,6), subjectId, date:dateStr, startMin, durSec});
+  save();
+}
+// Seconds elapsed in the currently-running (not-yet-committed) stopwatch segment.
+function liveStopwatchElapsed(){
+  if(!state.stopwatch.running || !state.stopwatch.segmentStart) return 0;
+  return Math.max(0, Math.floor((Date.now()-state.stopwatch.segmentStart.getTime())/1000));
+}
+// Seconds elapsed in the currently-running (not-yet-committed) pomodoro work segment.
+function liveTimerElapsed(){
+  if(!state.timer.running || state.timer.mode!=='work' || !state.timer.segmentStart) return 0;
+  return Math.max(0, Math.floor((Date.now()-state.timer.segmentStart.getTime())/1000));
+}
+function secondsForSubjectOnDate(subId, dateStr){
+  let secs=0;
+  DATA.sessions.forEach(s=>{ if(s.date===dateStr && s.subjectId===subId) secs+=s.durSec; });
+  if(dateStr===today()){
+    if(state.stopwatch.subjectId===subId) secs += liveStopwatchElapsed();
+    if(state.timer.subjectId===subId) secs += liveTimerElapsed();
+  }
+  return secs;
+}
+function totalSecondsOnDate(dateStr){
+  let secs=0;
+  DATA.sessions.forEach(s=>{ if(s.date===dateStr) secs+=s.durSec; });
+  if(dateStr===today()){
+    secs += liveStopwatchElapsed() + liveTimerElapsed();
+  }
+  return secs;
+}
+function totalSecondsAllTime(){
+  let secs=0;
+  DATA.sessions.forEach(s=> secs+=s.durSec);
+  secs += liveStopwatchElapsed() + liveTimerElapsed();
+  return secs;
+}
+// short display: "1h 20m" style — used where space is tight
+function fmtDuration(totalSeconds){
+  let mins = Math.round(totalSeconds/60);
+  let h = Math.floor(mins/60), m = mins%60;
+  if(h<=0) return m+'m';
+  return h+'h '+(m>0? m+'m':'');
+}
+// full digital display: "00:00:00" — used for per-subject precision
+function fmtHMS(totalSeconds){
+  let s = Math.max(0, Math.round(totalSeconds));
+  let h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+
+// Build, for a given date, 144 ten-minute slots each holding proportional
+// {subjectId, frac} segments — frac is the exact fraction of that 10-min
+// block actually studied, so partial minutes color in partial blocks.
+function computeSlotFills(dateStr){
+  const slots = Array.from({length:144}, ()=>[]);
+  const segs = [];
+  DATA.sessions.forEach(s=>{
+    if(s.date!==dateStr) return;
+    segs.push({subjectId:s.subjectId, startMin:s.startMin, endMin:s.startMin+s.durSec/60});
+  });
+  if(dateStr===today()){
+    const liveSw = liveStopwatchElapsed();
+    if(liveSw>0){
+      const end = new Date(), start = new Date(end.getTime()-liveSw*1000);
+      segs.push({subjectId:state.stopwatch.subjectId, startMin:start.getHours()*60+start.getMinutes()+start.getSeconds()/60, endMin:end.getHours()*60+end.getMinutes()+end.getSeconds()/60});
+    }
+    const liveTm = liveTimerElapsed();
+    if(liveTm>0){
+      const end = new Date(), start = new Date(end.getTime()-liveTm*1000);
+      segs.push({subjectId:state.timer.subjectId, startMin:start.getHours()*60+start.getMinutes()+start.getSeconds()/60, endMin:end.getHours()*60+end.getMinutes()+end.getSeconds()/60});
+    }
+  }
+  // Returns, per 10-min block, an ORDERED sequence of pieces (gap/fill) that
+  // preserves exactly where within the block the study time fell — so a
+  // session starting mid-block (e.g. 4:35 inside the 4:30 block) colors in
+  // starting from the middle, not from the front.
+  for(let i=0;i<144;i++){
+    const {hour,minute} = slotToTime(i);
+    const slotStart = hour*60+minute, slotEnd = slotStart+10;
+    let overlaps = [];
+    segs.forEach(seg=>{
+      const ovStart = Math.max(seg.startMin, slotStart);
+      const ovEnd = Math.min(seg.endMin, slotEnd);
+      if(ovEnd>ovStart) overlaps.push({start:ovStart, end:ovEnd, subjectId:seg.subjectId});
+    });
+    overlaps.sort((a,b)=>a.start-b.start);
+    let cursor = slotStart;
+    const pieces = [];
+    overlaps.forEach(ov=>{
+      const s = Math.max(ov.start, cursor);
+      const e = ov.end;
+      if(e<=s) return;
+      if(s>cursor) pieces.push({type:'gap', frac:(s-cursor)/10});
+      pieces.push({type:'fill', frac:(e-s)/10, subjectId:ov.subjectId});
+      cursor = e;
+    });
+    if(cursor<slotEnd-0.01) pieces.push({type:'gap', frac:(slotEnd-cursor)/10});
+    slots[i] = pieces;
+  }
+  return slots;
+}
+
+/* ================= RENDER ROUTER ================= */
+function switchTab(tab){
+  state.tab = tab;
+  document.querySelectorAll('nav.bottomnav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  render();
+}
+function render(){
+  const v = document.getElementById('view');
+  if(state.tab==='home') v.innerHTML = renderHome();
+  else if(state.tab==='weekly') v.innerHTML = renderWeekly();
+  else if(state.tab==='track') v.innerHTML = renderTrack();
+  else if(state.tab==='calendar') v.innerHTML = renderCalendar();
+  else if(state.tab==='timer') v.innerHTML = renderTimer();
+  if(state.tab==='timer') updateTimerDisplay();
+  if(state.tab==='home') updateStopwatchDisplay();
+}
+
+/* ================= KIWI SVG ================= */
+function kiwiSVG(size){
+  return `<svg viewBox="0 0 200 190" class="kiwi-bob" width="${size}">
+    <ellipse cx="100" cy="120" rx="62" ry="54" fill="#B27B4A"/>
+    <ellipse cx="100" cy="120" rx="62" ry="54" fill="#000" opacity="0.05"/>
+    <ellipse cx="70" cy="72" rx="30" ry="27" fill="#B27B4A"/>
+    <path d="M43 67 L4 74 L43 81 Z" fill="#DDBB6E"/>
+    <circle class="kiwi-eye" cx="64" cy="66" r="4.5" fill="#374A2E"/>
+    <ellipse cx="82" cy="170" rx="8" ry="4" fill="#DDBB6E"/>
+    <ellipse cx="118" cy="170" rx="8" ry="4" fill="#DDBB6E"/>
+    <rect x="79" y="158" width="6" height="14" rx="2" fill="#DDBB6E"/>
+    <rect x="115" y="158" width="6" height="14" rx="2" fill="#DDBB6E"/>
+  </svg>`;
+}
+function kiwiTimerBlock(bubbleId, size){
+  return `<div class="kiwi-mini-wrap">
+    <div class="speech-bubble" id="${bubbleId}">Ready to focus!</div>
+    <div class="kiwi-svg-wrap" style="width:${size}px;">${kiwiSVG(size)}</div>
+  </div>`;
+}
+
+/* ================= DAILY FORTUNE (365, one per day of the year) ================= */
+const FORTUNE_OPENERS = ["Your fortune:", "Today's fortune:", "The kiwi oracle says:", "Written in the leaves:", "A fortune for you:"];
+const FORTUNE_CORES = [
+  "A quiet room will hold today's biggest breakthrough.",
+  "The next hour holds an idea worth writing down.",
+  "An old note will answer a new question.",
+  "Today's confusion turns into tomorrow's clarity.",
+  "A short break brings a long insight.",
+  "The page you skip is the one you'll need most.",
+  "Good luck favors the one who opens the book first.",
+  "A forgotten formula will resurface at just the right time.",
+  "Today's practice becomes next week's ease.",
+  "The answer is closer than it looks.",
+  "A single question today unlocks tomorrow's understanding.",
+  "Fortune favors the focused mind this afternoon.",
+  "The hardest subject holds today's sweetest reward.",
+  "A calm morning brings a clear evening.",
+  "Someone nearby holds the explanation you need.",
+  "Today's small effort earns tomorrow's big relief.",
+  "The next page turns confusion into confidence.",
+  "Luck sits quietly in the seat next to patience.",
+  "A late-night thought will make perfect sense tomorrow.",
+  "Today, a tricky problem meets its match.",
+  "The books on your shelf are quietly on your side.",
+  "Something you memorize today returns exactly when needed.",
+  "A study session begun in doubt will end in clarity.",
+  "Fortune favors the one who reviews before bed.",
+  "The next mistake teaches faster than the next success.",
+  "Your pen holds more answers than your worries do.",
+  "A short walk today clears the path to tonight's answer.",
+  "The subject you avoid is quietly waiting to be easy.",
+  "Today's notes become tomorrow's shortcut.",
+  "A well-rested mind finds what a tired one misses.",
+  "Somewhere in today's reading, a question answers itself.",
+  "The next quiz favors those who reviewed today.",
+  "A single flashcard today prevents tomorrow's panic.",
+  "Clarity arrives exactly when patience runs its course.",
+  "Today's careful reading saves tomorrow's rushed cramming.",
+  "The answer hides in the margin you almost skipped.",
+  "A five-minute review today avoids a fifty-minute regret.",
+  "Today, understanding arrives quieter than expected.",
+  "The next study session brings an unexpected shortcut.",
+  "Fortune smiles on the desk that stays a little longer.",
+  "Something reviewed twice today will not be forgotten.",
+  "The problem that seems impossible has a simple key.",
+  "A well-organized page brings a well-organized mind.",
+  "Today's confusion is next week's easy explanation.",
+  "Luck favors the one who checks their work twice.",
+  "A quiet hour today prevents a loud regret tomorrow.",
+  "The chapter you dread holds today's biggest reward.",
+  "Somewhere today, a small habit pays a large debt.",
+  "Fortune sides with whoever opens the notebook first.",
+  "Tonight's dream will make sense of today's lesson.",
+  "The answer key is closer than the shortcut you're hunting.",
+  "A single good night's sleep sharpens tomorrow's memory.",
+  "Today's practice problem becomes tomorrow's easy point.",
+  "The subject you fear most is secretly on your side.",
+  "A moment of doubt today precedes a moment of clarity.",
+  "Fortune favors the notebook that's actually opened.",
+  "The answer you're circling will land before sunset.",
+  "Today, a careless mistake teaches a lasting lesson.",
+  "A tidy desk today invites a tidy thought tomorrow.",
+  "The hour after lunch holds hidden focus.",
+  "Somewhere in today's work, a pattern reveals itself.",
+  "A returning question finally meets its answer today.",
+  "Fortune favors those who reread the confusing part.",
+  "Today's small review prevents tomorrow's big surprise.",
+  "The next practice test holds a pleasant surprise.",
+  "A quiet study session today outshines a loud one.",
+  "The answer arrives right after you stop searching for it.",
+  "Today, a familiar mistake will not repeat itself.",
+  "Fortune favors the early flashcard over the late cram.",
+  "The lesson you skimmed will return, better understood.",
+  "A short review tonight saves a long scramble tomorrow.",
+  "Somewhere today, patience quietly outperforms speed.",
+  "The next page holds more than you expect."
+];
+function dayOfYear(d){
+  const start = new Date(d.getFullYear(),0,0);
+  return Math.floor((d-start)/86400000);
+}
+function todaysFortune(){
+  const idx = (dayOfYear(new Date())-1) % 365; // wraps day 366 back onto day 1's fortune
+  const opener = FORTUNE_OPENERS[idx % FORTUNE_OPENERS.length];
+  const core = FORTUNE_CORES[Math.floor(idx/FORTUNE_OPENERS.length) % FORTUNE_CORES.length];
+  return opener+' '+core;
+}
+
+/* ================= HOME ================= */
+function kiwiMessage(secs){
+  if(secs===0) return "Let's start studying today!";
+  if(secs<30*60) return "Nice warm-up! Keep going 🌱";
+  if(secs<60*60) return "You're building momentum!";
+  if(secs<120*60) return "Great focus today!";
+  if(secs<180*60) return "Wow, you're on fire! 🔥";
+  return "Incredible dedication today!! 🏆";
+}
+function renderHome(){
+  const t = today();
+  const todaySecs = totalSecondsOnDate(t);
+  const weekSecs = (()=>{ let s=0; for(let i=0;i<7;i++){ s+=totalSecondsOnDate(addDays(t,-i)); } return s; })();
+
+  let subjectRows = DATA.subjects.map(s=>{
+    let secs = secondsForSubjectOnDate(s.id, t);
+    let pct = todaySecs>0 ? Math.round(secs/todaySecs*100) : 0;
+    return `<div class="subject-bar-row" id="sbar-${s.id}">
+      <div class="subject-swatch" style="background:${s.color}"></div>
+      <div style="flex:1;font-size:13px;font-weight:700;">${s.name}</div>
+      <div class="subject-bar-track"><div class="subject-bar-fill" id="sbfill-${s.id}" style="width:${pct}%;background:${s.color}"></div></div>
+      <div class="subject-bar-time" id="sbtime-${s.id}">${fmtHMS(secs)}</div>
+    </div>`;
+  }).join('') || `<div class="empty-state"><div class="emoji">🥝</div>No subjects yet — add one below to get started!</div>`;
+
+  return `
+  <div class="kiwi-stage">
+    <div class="leaf-bg"></div>
+    <div class="speech-bubble" id="kiwiSpeechBubble">${kiwiMessage(todaySecs)}</div>
+    <div class="kiwi-svg-wrap">${kiwiSVG(170)}</div>
+    <div class="muted" style="color:#fff;opacity:.85;font-size:12px;margin-top:2px;">Studied today (cumulative)</div>
+    <div id="kiwi-total">${fmtHMS(todaySecs)}</div>
+    <div class="stat-grid">
+      <div class="stat-box" style="grid-column:1/-1;"><div class="label">This week</div><div class="value" id="statWeek">${fmtDuration(weekSecs)}</div></div>
+    </div>
+  </div>
+
+  <div class="card fortune-card">
+    <div class="fortune-label">🥝 Today's fortune</div>
+    <div class="fortune-text">${todaysFortune()}</div>
+  </div>
+
+  ${renderStopwatchCard()}
+
+  <div class="card">
+    <div class="row"><h2>Today by subject</h2><button class="secondary" onclick="openSubjectModal()">+ Subject</button></div>
+    ${subjectRows}
+  </div>
+
+  ${renderHomeTodoCard()}
+  `;
+}
+
+/* ---- Stopwatch (regular timer, on Home) ---- */
+function renderStopwatchCard(){
+  const subjOptions = DATA.subjects.map(s=>`<option value="${s.id}" ${state.stopwatch.subjectId===s.id?'selected':''}>${s.name}</option>`).join('');
+  return `
+  <div class="card" style="text-align:center;">
+    <div class="row" style="text-align:left;"><h2>Timer</h2></div>
+    ${kiwiTimerBlock('stopwatchKiwiBubble', 90)}
+    <div class="timer-display" id="stopwatchDisplay" style="font-size:38px;">00:00:00</div>
+    <div style="max-width:220px;margin:8px auto 0;">
+      <select id="stopwatchSubject" onchange="state.stopwatch.subjectId=this.value" ${DATA.subjects.length===0?'disabled':''}>
+        ${subjOptions || '<option>Add a subject first</option>'}
+      </select>
+    </div>
+    <div class="timer-controls">
+      <button class="primary" id="stopwatchToggleBtn" onclick="toggleStopwatch()" ${DATA.subjects.length===0?'disabled':''}>Start</button>
+      <button class="secondary" onclick="stopAndLogStopwatch()">Stop &amp; Reset</button>
+    </div>
+  </div>`;
+}
+function stopwatchBubbleText(){
+  if(state.stopwatch.seconds===0) return "Ready to focus!";
+  const txt = fmtHMS(state.stopwatch.seconds);
+  return state.stopwatch.running ? `I've focused for ${txt}!` : `Paused at ${txt}`;
+}
+function updateStopwatchDisplay(){
+  const el = document.getElementById('stopwatchDisplay');
+  if(el) el.textContent = fmtHMS(state.stopwatch.seconds);
+  const btn = document.getElementById('stopwatchToggleBtn');
+  if(btn) btn.textContent = state.stopwatch.running ? 'Pause' : 'Start';
+  const bubble = document.getElementById('stopwatchKiwiBubble');
+  if(bubble) bubble.textContent = stopwatchBubbleText();
+}
+function toggleStopwatch(){
+  if(state.stopwatch.running){
+    // Pause: commit this segment to the log immediately so nothing is lost
+    clearInterval(state.stopwatch.interval);
+    commitSession(state.stopwatch.subjectId, state.stopwatch.segmentStart, new Date());
+    state.stopwatch.segmentStart = null;
+    state.stopwatch.running=false;
+  } else {
+    state.stopwatch.segmentStart = new Date();
+    state.stopwatch.running=true;
+    state.stopwatch.interval = setInterval(()=>{
+      state.stopwatch.seconds++;
+      updateStopwatchDisplay();
+      updateHomeLiveStats();
+      if(state.tab==='track') render();
+    }, 1000);
+  }
+  updateStopwatchDisplay();
+  updateHomeLiveStats();
+}
+function stopAndLogStopwatch(){
+  if(state.stopwatch.running){
+    clearInterval(state.stopwatch.interval);
+    commitSession(state.stopwatch.subjectId, state.stopwatch.segmentStart, new Date());
+  }
+  state.stopwatch.segmentStart = null;
+  state.stopwatch.seconds=0;
+  state.stopwatch.running=false;
+  render();
+}
+
+/* ---- Live cumulative updates (called every tick from any running timer) ---- */
+function updateHomeLiveStats(){
+  const t = today();
+  const totalEl = document.getElementById('kiwi-total');
+  if(!totalEl) return; // not on Home tab — nothing to update
+  const todaySecs = totalSecondsOnDate(t);
+  totalEl.textContent = fmtHMS(todaySecs);
+  const bubble = document.getElementById('kiwiSpeechBubble');
+  if(bubble) bubble.textContent = kiwiMessage(todaySecs);
+  const weekEl = document.getElementById('statWeek');
+  if(weekEl){
+    let weekSecs=0; for(let i=0;i<7;i++){ weekSecs+=totalSecondsOnDate(addDays(t,-i)); }
+    weekEl.textContent = fmtDuration(weekSecs);
+  }
+  DATA.subjects.forEach(s=>{
+    const secs = secondsForSubjectOnDate(s.id, t);
+    const timeEl = document.getElementById('sbtime-'+s.id);
+    if(timeEl) timeEl.textContent = fmtHMS(secs);
+    const fillEl = document.getElementById('sbfill-'+s.id);
+    if(fillEl) fillEl.style.width = (todaySecs>0 ? Math.round(secs/todaySecs*100) : 0)+'%';
+  });
+}
+
+/* ---- Home to-do (per subject) ---- */
+function renderHomeTodoCard(){
+  const t = today();
+  const list = DATA.todos[t] || [];
+  const items = list.length ? list.map(item=>{
+    const s = item.subjectId ? subjectById(item.subjectId) : null;
+    return `<div class="todo-item">
+      <div class="todo-check ${item.done?'done':''}" onclick="toggleTodo('${item.id}')"></div>
+      ${s?`<div class="subject-swatch" style="background:${s.color}"></div>`:''}
+      <div class="todo-text ${item.done?'done':''}">${escapeHtml(item.text)}</div>
+      <button class="todo-del" onclick="deleteTodo('${item.id}')">✕</button>
+    </div>`;
+  }).join('') : `<div class="empty-state"><div class="emoji">📝</div>No to-dos yet for today.</div>`;
+
+  const subjOptions = DATA.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+
+  return `
+  <div class="card">
+    <h2>To-do — today</h2>
+    ${items}
+    <div class="add-row">
+      <input type="text" id="todoInput" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTodo()">
+    </div>
+    <div class="add-row">
+      <select id="todoSubject" style="flex:1;">${subjOptions || '<option value="">No subjects yet</option>'}</select>
+      <button class="primary" onclick="addTodo()">Add</button>
+    </div>
+  </div>`;
+}
+
+/* ================= HOME TODO actions ================= */
+function addTodo(){
+  const inp = document.getElementById('todoInput');
+  const subjSel = document.getElementById('todoSubject');
+  const text = inp.value.trim(); if(!text) return;
+  const d = today();
+  if(!DATA.todos[d]) DATA.todos[d]=[];
+  DATA.todos[d].push({id:'t'+Date.now(), text, done:false, subjectId: subjSel && subjSel.value ? subjSel.value : null});
+  save(); render();
+}
+function toggleTodo(id){
+  const list = DATA.todos[today()]||[];
+  const item = list.find(i=>i.id===id); if(item) item.done=!item.done;
+  save(); render();
+}
+function deleteTodo(id){
+  DATA.todos[today()] = (DATA.todos[today()]||[]).filter(i=>i.id!==id);
+  save(); render();
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ================= WEEKLY CALENDAR (inspo style) ================= */
+const DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
+const DAY_LABELS = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+function currentWeekKey(){ return weekKey(state.trackDate || today()); }
+function ensureWeekData(wk){
+  if(!DATA.weekly[wk]){
+    DATA.weekly[wk] = { date:'', month:'', days:{} };
+    DAY_KEYS.forEach(k=> DATA.weekly[wk].days[k]='');
+  }
+  if(!DATA.weekly[wk].days) DATA.weekly[wk].days = {};
+  DAY_KEYS.forEach(k=>{ if(DATA.weekly[wk].days[k]===undefined) DATA.weekly[wk].days[k]=''; });
+  return DATA.weekly[wk];
+}
+function renderWeekly(){
+  const wk = state.weeklyKey || currentWeekKey();
+  state.weeklyKey = wk;
+  const wdata = ensureWeekData(wk);
+  const cols = DAY_KEYS.map((k,ci)=>{
+    return `<div class="wk-col">
+      <div class="wk-day-head">${DAY_LABELS[ci]}</div>
+      <textarea class="wk-textarea" oninput="updateWeeklyCell('${wk}','${k}',this.value)">${escapeHtml(wdata.days[k]||'')}</textarea>
+    </div>`;
+  }).join('');
+  return `
+  <div class="card wk-header-card">
+    <div class="wk-header-row">
+      <div class="wk-title-block">
+        <span class="wk-script">Weekly</span><span class="wk-caps">CALENDAR</span>
+      </div>
+      <div class="wk-meta">
+        <div class="wk-meta-row"><label>date</label><input type="text" value="${escapeHtml(wdata.date||'')}" oninput="updateWeeklyMeta('${wk}','date',this.value)"></div>
+        <div class="wk-meta-row"><label>month</label><input type="text" value="${escapeHtml(wdata.month||'')}" oninput="updateWeeklyMeta('${wk}','month',this.value)"></div>
+      </div>
+    </div>
+  </div>
+  <div class="month-nav">
+    <button class="secondary" onclick="shiftWeekly(-1)">‹ Prev week</button>
+    <button class="secondary" onclick="shiftWeekly(1)">Next week ›</button>
+  </div>
+  <div class="card" style="padding:0;overflow-x:auto;">
+    <div class="wk-grid">${cols}</div>
+  </div>
+  `;
+}
+function shiftWeekly(n){
+  const cur = state.weeklyKey || currentWeekKey();
+  const [yStr,wStr] = cur.split('-W');
+  const y = parseInt(yStr), w = parseInt(wStr);
+  const jan4 = new Date(y,0,4);
+  const mon = new Date(jan4);
+  mon.setDate(jan4.getDate() - ((jan4.getDay()+6)%7) + (w-1)*7 + n*7);
+  state.weeklyKey = weekKey(fmtDate(mon));
+  render();
+}
+function updateWeeklyCell(wk,dayKey,val){
+  ensureWeekData(wk).days[dayKey] = val;
+  save();
+}
+function updateWeeklyMeta(wk,field,val){
+  ensureWeekData(wk)[field] = val;
+  save();
+}
+
+/* ================= TIME TRACKER (proportional fill, full 24h incl. 5 AM) ================= */
+function renderTrack(){
+  const d = state.trackDate;
+  const slots = computeSlotFills(d);
+  const rows = [];
+  for(let hourOffset=0; hourOffset<24; hourOffset++){
+    const h = (6+hourOffset)%24;
+    let cells = '';
+    for(let sub=0; sub<6; sub++){
+      const idx = hourOffset*6+sub;
+      const pieces = slots[idx];
+      if(!pieces.length){
+        cells += `<div class="tt-slot"></div>`;
+      } else {
+        let inner = pieces.map(p=>{
+          if(p.type==='gap') return `<div style="flex:${p.frac} 0 auto;"></div>`;
+          const s = subjectById(p.subjectId);
+          return `<div style="flex:${p.frac} 0 auto;background:${s?s.color:'#ccc'};"></div>`;
+        }).join('');
+        cells += `<div class="tt-slot">${inner}</div>`;
+      }
+    }
+    rows.push(`<div class="tt-row"><div class="tt-time">${hourLabel(h)}</div><div class="tt-cells">${cells}</div></div>`);
+  }
+  const legend = DATA.subjects.map(s=>`<div class="chip"><div class="sw" style="background:${s.color}"></div>${s.name}</div>`).join('');
+  const dayTotal = totalSecondsOnDate(d);
+  return `
+  <div class="date-nav">
+    <button onclick="shiftTrackDate(-1)">‹</button>
+    <div class="pill">${niceDate(d)}</div>
+    <button onclick="shiftTrackDate(1)">›</button>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Daily timetable</h2><div class="pill">${fmtDuration(dayTotal)}</div></div>
+    <div class="muted" style="margin-bottom:8px;">Colors in automatically, to the exact minute, as you run a timer</div>
+    <div class="timetable">${rows.join('')}</div>
+    <div class="legend">${legend}</div>
+  </div>`;
+}
+function shiftTrackDate(n){ state.trackDate = addDays(state.trackDate, n); render(); }
+
+/* ================= CALENDAR ================= */
+function renderCalendar(){
+  const y = state.calYear, m = state.calMonth;
+  const first = new Date(y,m,1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  const monthName = first.toLocaleDateString(undefined,{month:'long', year:'numeric'});
+  let cells = '';
+  for(let i=0;i<startDow;i++) cells += `<div class="cal-cell empty"></div>`;
+  for(let day=1; day<=daysInMonth; day++){
+    const dateStr = fmtDate(new Date(y,m,day));
+    const secs = totalSecondsOnDate(dateStr);
+    const isToday = dateStr===today();
+    let bg = 'transparent';
+    if(secs>0){
+      const intensity = Math.min(secs/(180*60),1);
+      bg = `rgba(111,169,94,${0.15+intensity*0.65})`;
+    }
+    cells += `<div class="cal-cell ${isToday?'today':''}" style="background:${bg};" onclick="viewCalDay('${dateStr}')">
+      <div>${day}</div>${secs>0?`<div class="mins">${fmtDuration(secs)}</div>`:''}
+    </div>`;
+  }
+  const dow = ['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+  let monthTotal = 0;
+  for(let day=1; day<=daysInMonth; day++){ monthTotal += totalSecondsOnDate(fmtDate(new Date(y,m,day))); }
+
+  return `
+  <div class="month-nav">
+    <button class="secondary" onclick="shiftMonth(-1)">‹ Prev</button>
+    <h2>${monthName}</h2>
+    <button class="secondary" onclick="shiftMonth(1)">Next ›</button>
+  </div>
+  <div class="card">
+    <div class="cal-grid">${dow}${cells}</div>
+  </div>
+  <div class="card row">
+    <div class="muted">Month total</div>
+    <div class="pill">${fmtDuration(monthTotal)}</div>
+  </div>
+  <div class="card" id="dayDetailCard" style="display:none;"></div>
+  `;
+}
+function shiftMonth(n){
+  state.calMonth += n;
+  if(state.calMonth<0){ state.calMonth=11; state.calYear--; }
+  if(state.calMonth>11){ state.calMonth=0; state.calYear++; }
+  render();
+}
+function viewCalDay(dateStr){
+  const el = document.getElementById('dayDetailCard');
+  const secs = totalSecondsOnDate(dateStr);
+  let rows = DATA.subjects.map(s=>{
+    const sec = secondsForSubjectOnDate(s.id, dateStr);
+    if(sec<=0) return '';
+    return `<div class="subject-bar-row">
+      <div class="subject-swatch" style="background:${s.color}"></div>
+      <div style="flex:1;font-size:13px;font-weight:700;">${s.name}</div>
+      <div class="subject-bar-time">${fmtHMS(sec)}</div>
+    </div>`;
+  }).join('') || `<div class="muted">No study logged this day.</div>`;
+  el.style.display='block';
+  el.innerHTML = `<h2>${niceDate(dateStr)} — ${fmtDuration(secs)}</h2>${rows}`;
+}
+
+/* ================= POMODORO ================= */
+function renderTimer(){
+  const subjOptions = DATA.subjects.map(s=>`<option value="${s.id}" ${state.timer.subjectId===s.id?'selected':''}>${s.name}</option>`).join('');
+  return `
+  <div class="card" style="text-align:center;">
+    <div class="timer-mode">${state.timer.mode==='work'?'Focus time':'Break time'}</div>
+    ${kiwiTimerBlock('pomodoroKiwiBubble', 100)}
+    <div class="timer-ring-wrap">
+      <div class="timer-display" id="timerDisplay">25:00</div>
+    </div>
+    <div style="max-width:220px;margin:0 auto;">
+      <select id="timerSubject" onchange="state.timer.subjectId=this.value">${subjOptions}</select>
+    </div>
+    <div class="timer-controls">
+      <button class="primary" id="timerToggleBtn" onclick="toggleTimer()">Start</button>
+      <button class="secondary" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Timer length</h2>
+    <div class="row" style="margin-bottom:10px;">
+      <span class="muted">Focus (min)</span>
+      <input type="number" style="width:70px;" value="${DATA.pomo.work}" min="1" onchange="updatePomoLen('work',this.value)">
+    </div>
+    <div class="row">
+      <span class="muted">Break (min)</span>
+      <input type="number" style="width:70px;" value="${DATA.pomo.brk}" min="1" onchange="updatePomoLen('brk',this.value)">
+    </div>
+  </div>
+  `;
+}
+function updatePomoLen(key,val){
+  const n = Math.max(1, parseInt(val)||1);
+  DATA.pomo[key]=n; save();
+  if(!state.timer.running){
+    state.timer.secondsLeft = (state.timer.mode==='work'?DATA.pomo.work:DATA.pomo.brk)*60;
+    updateTimerDisplay();
+  }
+}
+function pomodoroBubbleText(){
+  const s = state.timer.secondsLeft;
+  const m = Math.floor(s/60), sec = s%60;
+  const left = String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  if(state.timer.mode==='work'){
+    return state.timer.running ? `Focusing hard! ${left} left` : `Ready when you are — ${left}`;
+  }
+  return state.timer.running ? `Take a breather! ${left} left` : `Break time — ${left}`;
+}
+function updateTimerDisplay(){
+  const el = document.getElementById('timerDisplay');
+  if(!el) return;
+  const s = state.timer.secondsLeft;
+  const m = Math.floor(s/60), sec = s%60;
+  el.textContent = String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  const btn = document.getElementById('timerToggleBtn');
+  if(btn) btn.textContent = state.timer.running ? 'Pause' : 'Start';
+  const bubble = document.getElementById('pomodoroKiwiBubble');
+  if(bubble) bubble.textContent = pomodoroBubbleText();
+}
+function toggleTimer(){
+  if(state.timer.running){
+    clearInterval(state.timer.interval);
+    if(state.timer.mode==='work'){
+      commitSession(state.timer.subjectId, state.timer.segmentStart, new Date());
+      state.timer.segmentStart = null;
+    }
+    state.timer.running=false;
+  } else {
+    if(state.timer.mode==='work') state.timer.segmentStart = new Date();
+    state.timer.running=true;
+    state.timer.interval = setInterval(tickTimer, 1000);
+  }
+  updateTimerDisplay();
+  updateHomeLiveStats();
+}
+function tickTimer(){
+  state.timer.secondsLeft--;
+  if(state.timer.mode==='work'){
+    updateHomeLiveStats();
+    if(state.tab==='track') render();
+  }
+  if(state.timer.secondsLeft<=0){
+    if(state.timer.mode==='work'){
+      commitSession(state.timer.subjectId, state.timer.segmentStart, new Date());
+      state.timer.segmentStart = null;
+    }
+    state.timer.mode = state.timer.mode==='work' ? 'break' : 'work';
+    state.timer.secondsLeft = (state.timer.mode==='work'?DATA.pomo.work:DATA.pomo.brk)*60;
+    clearInterval(state.timer.interval);
+    state.timer.running=false;
+    render();
+    return;
+  }
+  updateTimerDisplay();
+}
+function resetTimer(){
+  clearInterval(state.timer.interval);
+  if(state.timer.running && state.timer.mode==='work'){
+    commitSession(state.timer.subjectId, state.timer.segmentStart, new Date());
+  }
+  state.timer.segmentStart = null;
+  state.timer.running=false;
+  state.timer.mode='work';
+  state.timer.secondsLeft = DATA.pomo.work*60;
+  render();
+}
+
+/* ================= SUBJECT MODAL ================= */
+let pendingColor = DEFAULT_COLORS[0];
+function openSubjectModal(){
+  renderSubjectList();
+  pendingColor = DEFAULT_COLORS[0];
+  const colorWrap = document.getElementById('newSubjectColors');
+  colorWrap.innerHTML = DEFAULT_COLORS.map((c,i)=>`<div style="background:${c};" class="${i===0?'sel':''}" data-color="${c}" onclick="pickColor(this)"></div>`).join('');
+  document.getElementById('newSubjectHexPicker').value = pendingColor;
+  document.getElementById('newSubjectHexText').value = '';
+  document.getElementById('subjectModal').classList.add('open');
+}
+function pickColor(el){
+  document.querySelectorAll('#newSubjectColors div').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel');
+  pendingColor = el.dataset.color;
+  document.getElementById('newSubjectHexPicker').value = pendingColor;
+  document.getElementById('newSubjectHexText').value = '';
+}
+function onHexPicker(val){
+  pendingColor = val;
+  document.querySelectorAll('#newSubjectColors div').forEach(d=>d.classList.remove('sel'));
+  document.getElementById('newSubjectHexText').value = val;
+}
+function onHexText(val){
+  if(/^#[0-9A-Fa-f]{6}$/.test(val)){
+    pendingColor = val;
+    document.querySelectorAll('#newSubjectColors div').forEach(d=>d.classList.remove('sel'));
+    document.getElementById('newSubjectHexPicker').value = val;
+  }
+}
+function closeSubjectModal(){ document.getElementById('subjectModal').classList.remove('open'); render(); }
+function renderSubjectList(){
+  const el = document.getElementById('subjectList');
+  el.innerHTML = DATA.subjects.map(s=>`
+    <div class="subject-row">
+      <div class="subject-swatch" style="background:${s.color}"></div>
+      <span>${s.name}</span>
+      <button class="todo-del" onclick="deleteSubject('${s.id}')">✕</button>
+    </div>`).join('') || `<div class="empty-state">No subjects yet.</div>`;
+}
+function addSubject(){
+  const inp = document.getElementById('newSubjectName');
+  const name = inp.value.trim(); if(!name) return;
+  DATA.subjects.push({id:'sub'+Date.now(), name, color:pendingColor});
+  save(); inp.value='';
+  renderSubjectList();
+}
+function deleteSubject(id){
+  DATA.subjects = DATA.subjects.filter(s=>s.id!==id);
+  save(); renderSubjectList();
+}
+
+/* ================= BACKUP / RESTORE ================= */
+function exportData(){
+  const blob = new Blob([JSON.stringify(DATA, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kiwi-study-backup-'+today()+'.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function importDataFile(inputEl){
+  const file = inputEl.files && inputEl.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try{
+      const parsed = JSON.parse(e.target.result);
+      if(!parsed || !Array.isArray(parsed.subjects) || !Array.isArray(parsed.sessions)){
+        throw new Error('not a valid backup file');
+      }
+      if(!confirm('This will replace all current data on this device with the backup. Continue?')) { inputEl.value=''; return; }
+      DATA = parsed;
+      if(!DATA.sessions) DATA.sessions = [];
+      if(!DATA.todos) DATA.todos = {};
+      if(!DATA.weekly) DATA.weekly = {};
+      if(!DATA.pomo) DATA.pomo = {work:25, brk:5};
+      save();
+      inputEl.value = '';
+      alert('Backup restored!');
+      closeSubjectModal();
+    }catch(err){
+      alert("Couldn't read that file — make sure it's a Kiwi Study backup (.json).");
+      inputEl.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= INIT ================= */
+document.querySelector('nav.bottomnav button[data-tab="home"]').classList.add('active');
+render();
+</script>
+</body>
+</html>
