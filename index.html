@@ -81,8 +81,8 @@
   }
   nav.bottomnav button{
     background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;
-    color:var(--ink-soft);font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;
-    cursor:pointer;padding:4px 8px;border-radius:12px;transition:.15s;
+    color:var(--ink-soft);font-family:'Nunito',sans-serif;font-size:10px;font-weight:700;
+    cursor:pointer;padding:4px 5px;border-radius:12px;transition:.15s;
   }
   nav.bottomnav button.active{color:var(--green-deep);background:var(--green-soft);}
   nav.bottomnav svg{width:22px;height:22px;}
@@ -238,6 +238,28 @@
   .dev-paste:focus{outline:none;border-color:var(--green-leaf);}
   details.dev-details summary{cursor:pointer;margin-top:12px;}
 
+  /* ---------- Insights ---------- */
+  .ins-stat{background:var(--green-soft);border-radius:14px;padding:10px;}
+  .ins-stat .label{font-size:11px;color:var(--ink-soft);font-weight:700;}
+  .ins-stat .value{font-size:18px;font-weight:800;font-family:'Baloo 2';color:var(--green-deep);}
+  .ins-big{font-family:'Baloo 2','Jua',sans-serif;font-size:24px;color:var(--green-deep);margin-bottom:2px;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .ins-bars{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--green-soft);}
+  .ins-bar-col{flex:1;height:100%;display:flex;align-items:flex-end;}
+  .ins-bar{width:100%;background:var(--green-leaf);border-radius:3px 3px 0 0;}
+  .ins-bar.peak{background:var(--accent-yellow);}
+  .ins-axis{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-soft);margin:3px 0 6px;}
+  .ins-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;}
+  .ins-table th{text-align:left;color:var(--ink-soft);font-weight:700;padding:4px 2px;border-bottom:1px solid var(--green-soft);}
+  .ins-table td{padding:6px 2px;border-bottom:1px dashed #E4E9DE;font-variant-numeric:tabular-nums;}
+  .dots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;}
+  .dot14{aspect-ratio:1/1;border-radius:6px;background:#F0F2EA;}
+  .dot14.on{background:var(--green-leaf);}
+  .tip{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--green-soft);}
+  .tip:last-child{border-bottom:none;}
+  .tip-icon{font-size:22px;line-height:1.2;}
+  .tip-title{font-weight:800;font-size:14px;margin-bottom:2px;}
+
   /* ---------- Modal ---------- */
   .modal-overlay{
     position:fixed;inset:0;background:rgba(20,30,20,0.45);display:none;
@@ -279,6 +301,7 @@
     <button data-tab="weekly" onclick="switchTab('weekly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Weekly</button>
     <button data-tab="track" onclick="switchTab('track')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></svg>Tracker</button>
     <button data-tab="calendar" onclick="switchTab('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendar</button>
+    <button data-tab="insights" onclick="switchTab('insights')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
     <button data-tab="timer" onclick="switchTab('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
   </nav>
 </div>
@@ -386,6 +409,7 @@ function timeToSlotIndex(h,m){
 /* ================= STATE ================= */
 let state = {
   tab:'home',
+  insRange:'30',
   trackDate: today(),
   calMonth: new Date().getMonth(),
   calYear: new Date().getFullYear(),
@@ -521,6 +545,7 @@ function render(){
   else if(state.tab==='weekly') v.innerHTML = renderWeekly();
   else if(state.tab==='track') v.innerHTML = renderTrack();
   else if(state.tab==='calendar') v.innerHTML = renderCalendar();
+  else if(state.tab==='insights') v.innerHTML = renderInsights();
   else if(state.tab==='timer') v.innerHTML = renderTimer();
   if(state.tab==='timer') updateTimerDisplay();
   if(state.tab==='home') updateStopwatchDisplay();
@@ -956,13 +981,13 @@ function devHandleLine(line){
   if(k >= 0){
     const p = line.slice(k).split(',');
     const o = p[0]==='LOG' ? 2 : 1;
-    devAddRecord(p[o], p[o+1], parseInt(p[o+3],10), p[o+5], p[o+6]);
+    devAddRecord(p[o], p[o+1], parseInt(p[o+3],10), p[o+5], p[o+6], parseInt(p[o+2],10), p[o+4]);
     return;
   }
   if(line === 'END') devFinish(dev.port ? 'serial' : true);
 }
 
-function devAddRecord(a, b, sec, uid, subj){
+function devAddRecord(a, b, sec, uid, subj, planned, doneFlag){
   const c = dev.ctx;
   const subjNum = (subj===undefined || subj==='') ? -1 : parseInt(subj,10);
   const sid = subjectIdForDevice(subjNum);
@@ -976,21 +1001,31 @@ function devAddRecord(a, b, sec, uid, subj){
     const [y,mo,d] = a.split('-').map(Number), [h,mi,s] = b.split(':').map(Number);
     start = new Date(y, mo-1, d, h, mi, s);
   } else {
-    c.unknown.push({id, sec, sid});                // time lost (battery was removed after the session)
+    c.unknown.push({id, sec, sid, extra:extraOf(planned, doneFlag)});   // clock time unknown
     return;
   }
-  pushDeviceSession(id, sid, start, sec);
+  pushDeviceSession(id, sid, start, sec, extraOf(planned, doneFlag));
   c.added++;
 }
 
+// planned minutes + finished/cancelled flag, kept for the Insights tab
+function extraOf(planned, doneFlag){
+  const e = {};
+  if(planned > 0) e.planned = planned;
+  if(doneFlag !== undefined && doneFlag !== '') e.done = String(doneFlag).trim()==='1' ? 1 : 0;
+  return e;
+}
+
 // Adds a session; if it runs past midnight it is split across two days.
-function pushDeviceSession(id, sid, start, sec){
+function pushDeviceSession(id, sid, start, sec, extra){
   let startMin = start.getHours()*60 + start.getMinutes() + start.getSeconds()/60;
   let date = fmtDate(start), remain = sec, part = 0;
   while(remain > 0){
     const room = Math.max(1, Math.round((1440 - startMin)*60));
     const chunk = Math.min(remain, room);
-    DATA.sessions.push({ id: part ? id+'_'+part : id, subjectId:sid, date, startMin, durSec:chunk });
+    const rec = { id: part ? id+'_'+part : id, subjectId:sid, date, startMin, durSec:chunk };
+    if(extra){ if(extra.approx) rec.approx = true; if(part){ rec.cont = true; } else { if(extra.planned) rec.planned = extra.planned; if(extra.done !== undefined) rec.done = extra.done; } }
+    DATA.sessions.push(rec);
     remain -= chunk;
     if(remain > 0){ date = addDays(date,1); startMin = 0; part++; }
   }
@@ -1005,7 +1040,7 @@ async function devFinish(viaBle){
   for(let i=c.unknown.length-1; i>=0; i--){
     const u = c.unknown[i];
     const start = new Date(end - u.sec*1000);
-    pushDeviceSession(u.id, u.sid, start, u.sec);
+    pushDeviceSession(u.id, u.sid, start, u.sec, Object.assign({approx:true}, u.extra));
     end = start.getTime() - 60000;
     c.added++;
   }
@@ -1097,6 +1132,331 @@ function pasteImport(){
   ta.value.split('\n').map(l=>l.trim()).filter(l=>l && l!=='END').forEach(devHandleLine);
   devFinish(false);
 }
+
+/* ================= INSIGHTS (study-style analysis, computed on this device only) ================= */
+const BANDS = [
+  {key:'morning',   label:'Morning',   range:'5am–12pm',  emoji:'🌅', test:h=>h>=5 && h<12},
+  {key:'afternoon', label:'Afternoon', range:'12–6pm',    emoji:'☀️', test:h=>h>=12 && h<18},
+  {key:'evening',   label:'Evening',   range:'6–10pm',    emoji:'🌆', test:h=>h>=18 && h<22},
+  {key:'night',     label:'Night',     range:'10pm–5am',  emoji:'🌙', test:h=>h>=22 || h<5}
+];
+const LEN_BUCKETS = [
+  {label:'≤15 min', lo:1,  hi:15},
+  {label:'16–25',   lo:16, hi:25},
+  {label:'26–40',   lo:26, hi:40},
+  {label:'41–60',   lo:41, hi:60},
+  {label:'60+',     lo:61, hi:999}
+];
+const WD_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function insightSessions(range){
+  const t = today();
+  const from = range==='all' ? '0000-00-00' : addDays(t, -(parseInt(range,10)-1));
+  return DATA.sessions.filter(s=>s.date>=from && s.date<=t);
+}
+// Start time is trustworthy unless the device had no clock (placed approximately) or it is an older import
+function isApprox(s){
+  return s.approx===true || (typeof s.id==='string' && s.id.indexOf('dev')===0 && s.planned===undefined);
+}
+function median(a){
+  if(!a.length) return null;
+  const b=[...a].sort((x,y)=>x-y), m=b.length>>1;
+  return b.length%2 ? b[m] : (b[m-1]+b[m])/2;
+}
+function round5(x){ return Math.round(x/5)*5; }
+function hourText(h){ h=((h%24)+24)%24; const ap=h<12?'am':'pm'; const hh=h%12===0?12:h%12; return hh+ap; }
+
+function analyzeStudy(range){
+  const S = insightSessions(range);
+  const R = { range, n:S.length, totalSec:0, days:0, avgPerDay:0 };
+
+  const dayMap = {};
+  S.forEach(s=>{ R.totalSec += s.durSec; dayMap[s.date] = (dayMap[s.date]||0) + s.durSec; });
+  R.days = Object.keys(dayMap).length;
+  R.avgPerDay = R.days ? R.totalSec/R.days : 0;
+
+  // ---- time of day (only sessions with a trustworthy start time) ----
+  const hours = new Array(24).fill(0);
+  let exactMin = 0;
+  S.filter(s=>!isApprox(s)).forEach(s=>{
+    let t = s.startMin; const end = s.startMin + s.durSec/60;
+    while(t < end - 1e-9){
+      const next = (Math.floor(t/60)+1)*60;
+      const stop = Math.min(end, next);
+      hours[Math.floor((t%1440)/60)] += stop - t;
+      exactMin += stop - t;
+      t = stop;
+    }
+  });
+  const bands = BANDS.map(b=>{
+    let m=0; for(let h=0;h<24;h++) if(b.test(h)) m+=hours[h];
+    return Object.assign({}, b, {min:m, share: exactMin>0 ? m/exactMin : 0});
+  });
+  let peakStart = 0, peakVal = -1;
+  for(let h=0;h<24;h++){
+    const v = hours[h] + hours[(h+1)%24];
+    if(v > peakVal){ peakVal = v; peakStart = h; }
+  }
+  const share = k => bands.find(b=>b.key===k).share;
+  let type = null;
+  if(exactMin >= 120){
+    if(share('night') >= 0.30) type = {name:'Night owl', emoji:'🦉'};
+    else if(share('morning') >= 0.40) type = {name:'Early bird', emoji:'🐦'};
+    else if(share('afternoon') >= share('evening')) type = {name:'Daytime studier', emoji:'☀️'};
+    else type = {name:'Evening studier', emoji:'🌆'};
+  }
+  R.tod = { hours, exactMin, bands, peakStart, type, hasPeak: exactMin>=120 };
+
+  // ---- set length / cancel behaviour (sessions that came from the device) ----
+  const D = S.filter(s=>typeof s.planned==='number' && s.planned>0 && !s.cont);
+  const done = D.filter(s=>s.done===1);
+  const cancelled = D.filter(s=>s.done!==1);
+  const buckets = LEN_BUCKETS.map(b=>{
+    const items = D.filter(s=>s.planned>=b.lo && s.planned<=b.hi);
+    const ok = items.filter(s=>s.done===1);
+    return { label:b.label, n:items.length, ok:ok.length,
+      rate: items.length ? ok.length/items.length : null,
+      avgMin: items.length ? items.reduce((a,s)=>a+s.durSec,0)/items.length/60 : null,
+      maxDonePlanned: ok.length ? Math.max(...ok.map(s=>s.planned)) : null };
+  });
+  let reliableMax = null;
+  buckets.forEach(b=>{ if(b.n>=3 && b.rate>=0.75 && b.maxDonePlanned && (reliableMax===null || b.maxDonePlanned>reliableMax)) reliableMax = b.maxDonePlanned; });
+  const longer = reliableMax ? D.filter(s=>s.planned>reliableMax) : [];
+  const quitMins = cancelled.map(s=>s.durSec/60);
+  R.dev = {
+    n: D.length, done: done.length, cancelled: cancelled.length,
+    rate: D.length ? done.length/D.length : null,
+    buckets, reliableMax,
+    longN: longer.length, longRate: longer.length ? longer.filter(s=>s.done===1).length/longer.length : null,
+    medianQuitMin: median(quitMins),
+    quitFrac: median(cancelled.map(s=>s.durSec/60/s.planned)),
+    earlyQuits: cancelled.filter(s=>s.durSec<300).length,
+    longestMin: D.length ? Math.max(...D.map(s=>s.durSec))/60 : null
+  };
+
+  // ---- subjects ----
+  const bySub = {};
+  S.forEach(s=>{
+    const o = bySub[s.subjectId] || (bySub[s.subjectId] = {sec:0, n:0, ok:0});
+    o.sec += s.durSec;
+    if(typeof s.planned==='number' && !s.cont){ o.n++; if(s.done===1) o.ok++; }
+  });
+  R.subjects = Object.keys(bySub).map(id=>{
+    const sub = subjectById(id), o = bySub[id];
+    return { id, name: sub ? sub.name : '(deleted)', color: sub ? sub.color : '#ccc',
+      sec:o.sec, share: R.totalSec ? o.sec/R.totalSec : 0, n:o.n, rate:o.n ? o.ok/o.n : null };
+  }).sort((a,b)=>b.sec-a.sec);
+  const t7 = new Set(); for(let i=0;i<7;i++) t7.add(addDays(today(), -i));
+  const recentIds = new Set(DATA.sessions.filter(s=>t7.has(s.date)).map(s=>s.subjectId));
+  R.neglected = R.subjects.filter(x=>!recentIds.has(x.id) && subjectById(x.id));
+
+  // ---- consistency ----
+  let last7 = 0, last14 = 0; const dots = [];
+  for(let i=13;i>=0;i--){
+    const d = addDays(today(), -i), has = totalSecondsOnDate(d) > 0;
+    dots.push({date:d, has});
+    if(has){ last14++; if(i<7) last7++; }
+  }
+  let streak = 0, k = totalSecondsOnDate(today())>0 ? 0 : 1;
+  while(k < 400 && totalSecondsOnDate(addDays(today(), -k)) > 0){ streak++; k++; }
+  const wdSec = new Array(7).fill(0), wdCount = new Array(7).fill(0);
+  const firstDate = S.length ? S.map(s=>s.date).sort()[0] : today();
+  for(let d = firstDate; d <= today(); d = addDays(d,1)) wdCount[new Date(d+'T00:00:00').getDay()]++;
+  Object.keys(dayMap).forEach(d=>{ wdSec[new Date(d+'T00:00:00').getDay()] += dayMap[d]; });
+  const wdAvg = wdSec.map((v,i)=>wdCount[i] ? v/wdCount[i] : 0);
+  let bestWd = 0, worstWd = 0;
+  for(let i=0;i<7;i++){ if(wdAvg[i]>wdAvg[bestWd]) bestWd=i; if(wdAvg[i]<wdAvg[worstWd]) worstWd=i; }
+  R.cons = { last7, last14, dots, streak, wdAvg, bestWd, worstWd, spanDays: Math.max(1, Math.round((new Date(today()+'T00:00:00') - new Date(firstDate+'T00:00:00'))/86400000)+1) };
+
+  R.enough = R.n >= 5 && R.days >= 3;
+  R.plan = buildPlan(R);
+  R.tips = buildTips(R);
+  return R;
+}
+
+function buildPlan(R){
+  const d = R.dev;
+  let len = 25, why = 'the classic starting point';
+  if(d.n >= 3){
+    if(d.reliableMax){ len = d.reliableMax; why = `you reliably finish sets up to about ${d.reliableMax} min`; }
+    else if(d.medianQuitMin){ len = Math.max(10, round5(d.medianQuitMin*0.8)); why = `when you stop early it is usually around ${Math.round(d.medianQuitMin)} min`; }
+    if(d.rate!==null && d.rate>=0.9 && d.n>=6){ len += 5; why += ' — and you finish almost everything, so stretch by 5'; }
+  }
+  len = Math.min(60, Math.max(10, len));
+  const brk = len <= 30 ? 5 : 10;
+  const slot = R.tod.hasPeak ? `${hourText(R.tod.peakStart)}–${hourText(R.tod.peakStart+2)}` : null;
+  const subjWithRate = R.subjects.filter(x=>x.n>=3 && x.rate!==null).sort((a,b)=>a.rate-b.rate)[0];
+  const first = subjWithRate && subjWithRate.rate < 0.75 ? subjWithRate.name : (R.subjects.length>1 ? R.subjects[R.subjects.length-1].name : null);
+  return { len, why, brk, slot, first };
+}
+
+function buildTips(R){
+  const tips = [], d = R.dev, tod = R.tod, c = R.cons;
+  const pct = x => Math.round(x*100)+'%';
+
+  if(d.n >= 3){
+    if(d.rate < 0.6 && d.n >= 5){
+      tips.push({icon:'⏱️', title:'Make your sets shorter', text:`You finish ${pct(d.rate)} of the sets you start. Try ${R.plan.len}-minute sets for a week, and add 5 minutes only after you finish most of them. Finished short sets build more focus than abandoned long ones.`});
+    } else if(d.rate >= 0.9 && d.n >= 6){
+      tips.push({icon:'🚀', title:'You are ready to stretch', text:`You finish ${pct(d.rate)} of your sets. Try ${R.plan.len} minutes next week; if you still finish most of them, keep climbing in 5-minute steps toward deeper work.`});
+    } else {
+      const extra = (d.longN>=3 && d.longRate!==null) ? ` Your sets longer than ${d.reliableMax} minutes are finished only ${pct(d.longRate)} of the time, so those are the ones to avoid for now.` : '';
+      tips.push({icon:'⏱️', title:'Keep your set length steady', text:`You finish ${pct(d.rate)} of your sets. Stay around ${R.plan.len} minutes and aim to push that above 80% before making sets longer.${extra}`});
+    }
+    if(d.cancelled >= 3 && d.earlyQuits >= 2 && d.earlyQuits/d.cancelled >= 0.4){
+      tips.push({icon:'🚪', title:'Many quits happen in the first 5 minutes', text:'That usually means the start is the hard part, not the length. Before you press start: phone out of reach, materials open, one concrete goal ("do 5 problems"). Begin the day with a 10–15 minute warm-up set.'});
+    } else if(!d.reliableMax && d.cancelled >= 3 && d.quitFrac !== null && d.quitFrac < 0.6){
+      tips.push({icon:'📉', title:'You tend to drop off about halfway', text:`When you stop early you are typically ${pct(d.quitFrac)} of the way through. Choosing a set length near ${Math.max(10, round5(d.medianQuitMin))} minutes would turn most of those into finished sets.`});
+    }
+  }
+
+  if(tod.hasPeak){
+    const w = R.plan.slot;
+    const night = tod.bands.find(b=>b.key==='night').share;
+    if(tod.type.name==='Night owl'){
+      tips.push({icon:'🦉', title:'Night owl: protect your sleep', text:`${pct(night)} of your study time is between 10pm and 5am. Put your hardest subject in your best window (${w}) rather than late at night, and keep a fixed stop time. Teens generally need about 8–10 hours of sleep, and sleep is when what you studied gets consolidated into memory.`});
+    } else if(tod.type.name==='Early bird'){
+      tips.push({icon:'🐦', title:'Early bird: use your mornings for the hard stuff', text:`Your focus peaks around ${w}. Do new or difficult material then, and keep evenings for light review, flashcards, and tidying notes.`});
+    } else {
+      tips.push({icon:tod.type.emoji, title:`Your best window is ${w}`, text:'Protect this window: schedule your hardest subject here and keep chores, messages and games outside it.'});
+    }
+    if(night >= 0.15 && tod.type.name!=='Night owl'){
+      tips.push({icon:'🌙', title:'Watch the late sessions', text:`${pct(night)} of your study is after 10pm. Late sets are fine occasionally, but if they cut into sleep they usually cost more than they give.`});
+    }
+  }
+
+  const bad = R.subjects.filter(x=>x.n>=3 && x.rate!==null && x.rate<0.6).sort((a,b)=>a.rate-b.rate)[0];
+  if(bad){
+    tips.push({icon:'🎯', title:`${bad.name} is where you quit most`, text:`You finish only ${pct(bad.rate)} of your ${bad.name} sets. Use shorter sets (about 15 minutes) with a very specific goal, such as "finish 5 problems" or "summarise one page from memory".`});
+  }
+  if(R.subjects.length >= 2 && R.subjects[0].share > 0.5){
+    tips.push({icon:'🔀', title:'Mix your subjects', text:`${R.subjects[0].name} takes ${pct(R.subjects[0].share)} of your time. Alternating subjects across the day (interleaving) and revisiting older material makes learning stick better than one long block.`});
+  }
+  if(R.neglected.length){
+    tips.push({icon:'📚', title:'Subjects you have not touched this week', text:`${R.neglected.slice(0,3).map(x=>x.name).join(', ')} ${R.neglected.length>1?'have':'has'} had no study in the last 7 days. Put one short set for ${R.neglected.length>1?'each':'it'} on the calendar before the weekend.`});
+  }
+
+  if(c.last7 < 4){
+    tips.push({icon:'📅', title:'Build the daily habit first', text:`You studied on ${c.last7} of the last 7 days. A small daily minimum (even one 15-minute set) beats a long session once in a while. Keep it so easy you cannot skip it.`});
+  } else if(c.streak >= 5){
+    tips.push({icon:'🔥', title:`${c.streak}-day streak — keep it alive`, text:'Consistency is your strength. On low-energy days, do just one short set to keep the chain going.'});
+  }
+  if(R.cons.spanDays >= 14 && R.cons.wdAvg[c.worstWd] < R.cons.wdAvg[c.bestWd]*0.4){
+    tips.push({icon:'🗓️', title:`${WD_NAMES[c.worstWd]} is your weakest day`, text:`You study far less on ${WD_NAMES[c.worstWd]}s than on ${WD_NAMES[c.bestWd]}s. Plan a lighter, fixed routine for that day, such as one review set, instead of leaving it empty.`});
+  }
+
+  tips.push({icon:'🧠', title:'Make each minute count', text:'At the end of every set, close your notes and write down three things you remember. Review the same material again within 24 hours, then after a few days. Recalling from memory beats re-reading.'});
+  return tips;
+}
+
+function fmtMin(m){ return m===null || m===undefined ? '–' : Math.round(m)+'m'; }
+
+function renderInsights(){
+  const range = state.insRange || '30';
+  const R = analyzeStudy(range);
+  const toggle = `<div class="add-row" style="margin:0 0 12px;">
+    <button class="${range==='30'?'primary':'secondary'}" style="flex:1;" onclick="setInsRange('30')">Last 30 days</button>
+    <button class="${range==='all'?'primary':'secondary'}" style="flex:1;" onclick="setInsRange('all')">All time</button>
+  </div>`;
+
+  let html = toggle;
+  if(R.n === 0){
+    return html + `<div class="card"><div class="empty-state"><div class="emoji">🥝</div>No study records yet. Study with the timer or import your Pomodoro device, and your study style will show up here.</div></div>`;
+  }
+
+  html += `<div class="card"><h2>Summary</h2>
+    <div class="stat-grid" style="margin-top:0;">
+      <div class="ins-stat"><div class="label">Total</div><div class="value">${fmtDuration(R.totalSec)}</div></div>
+      <div class="ins-stat"><div class="label">Days studied</div><div class="value">${R.days}</div></div>
+      <div class="ins-stat"><div class="label">Avg per study day</div><div class="value">${fmtDuration(R.avgPerDay)}</div></div>
+      <div class="ins-stat"><div class="label">Sessions</div><div class="value">${R.n}</div></div>
+    </div></div>`;
+
+  if(!R.enough){
+    return html + `<div class="card fortune-card"><div class="fortune-label">🌱 Still learning about you</div>
+      <div class="fortune-text" style="font-size:15px;">I need at least 5 sessions on 3 different days to see a pattern. You have ${R.n} session${R.n===1?'':'s'} on ${R.days} day${R.days===1?'':'s'} so far. Keep going!</div></div>`;
+  }
+
+  // profile chips
+  const chips = [];
+  if(R.tod.type) chips.push(`${R.tod.type.emoji} ${R.tod.type.name}`);
+  if(R.dev.n >= 3 && R.dev.reliableMax){
+    const L = R.dev.reliableMax;
+    chips.push(L<20 ? '⚡ Short-burst focuser' : (L<=35 ? '🍅 Classic pomodoro' : '🏔️ Deep-work focuser'));
+  }
+  chips.push(R.cons.last7>=5 ? '📈 Steady' : (R.cons.last7>=3 ? '🌿 Building' : '🌱 Getting started'));
+  html += `<div class="card"><h2>Your study profile</h2><div class="chip-row">${chips.map(c=>`<span class="pill">${c}</span>`).join('')}</div>
+    <div class="muted" style="margin-top:8px;">Based on ${R.n} sessions over ${R.days} study days. Patterns get more reliable after about 2 weeks of data.</div></div>`;
+
+  // time of day
+  const T = R.tod;
+  if(T.hasPeak){
+    const max = Math.max(...T.hours, 1);
+    const inPeak = h => h===T.peakStart || h===(T.peakStart+1)%24;
+    const bars = T.hours.map((m,h)=>`<div class="ins-bar-col" title="${hourText(h)}: ${Math.round(m)} min"><div class="ins-bar ${inPeak(h)?'peak':''}" style="height:${Math.max(m>0?4:0, m/max*100)}%"></div></div>`).join('');
+    html += `<div class="card"><h2>When you focus best</h2>
+      <div class="ins-big">${T.type.emoji} ${T.type.name}</div>
+      <div class="muted" style="margin-bottom:10px;">Most of your study happens around <b>${hourText(T.peakStart)}–${hourText(T.peakStart+2)}</b>.</div>
+      <div class="ins-bars">${bars}</div>
+      <div class="ins-axis"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div>
+      ${T.bands.map(b=>`<div class="subject-bar-row" style="margin-top:8px;"><div style="width:96px;font-size:12px;font-weight:700;">${b.emoji} ${b.label}</div>
+        <div class="subject-bar-track"><div class="subject-bar-fill" style="width:${Math.round(b.share*100)}%;background:var(--green-leaf)"></div></div>
+        <div class="subject-bar-time" style="width:40px;">${Math.round(b.share*100)}%</div></div>`).join('')}
+      <div class="muted" style="margin-top:8px;">Uses only sessions with an exact start time (${Math.round(T.exactMin)} min).</div></div>`;
+  } else {
+    html += `<div class="card"><h2>When you focus best</h2><div class="muted">Not enough sessions with an exact start time yet (need about 2 hours). Sessions from the Pomodoro device only have an exact time if it has a clock module; sessions from the timers on this site always do.</div></div>`;
+  }
+
+  // set length
+  const D = R.dev;
+  if(D.n >= 3){
+    const rows = D.buckets.filter(b=>b.n>0).map(b=>`<tr><td>${b.label}</td><td>${b.n}</td>
+      <td><div class="subject-bar-track" style="display:inline-block;width:70px;vertical-align:middle;"><div class="subject-bar-fill" style="width:${Math.round(b.rate*100)}%;background:${b.rate>=0.75?'var(--green-leaf)':'var(--danger)'}"></div></div> ${Math.round(b.rate*100)}%</td>
+      <td>${fmtMin(b.avgMin)}</td></tr>`).join('');
+    html += `<div class="card"><h2>How long you can focus</h2>
+      <div class="stat-grid" style="margin-top:0;">
+        <div class="ins-stat"><div class="label">Sets finished</div><div class="value">${Math.round(D.rate*100)}%</div></div>
+        <div class="ins-stat"><div class="label">Reliable up to</div><div class="value">${D.reliableMax ? D.reliableMax+' min' : '–'}</div></div>
+        <div class="ins-stat"><div class="label">Usually stop at</div><div class="value">${D.cancelled>=2 ? fmtMin(D.medianQuitMin) : '–'}</div></div>
+        <div class="ins-stat"><div class="label">Longest set</div><div class="value">${fmtMin(D.longestMin)}</div></div>
+      </div>
+      <table class="ins-table"><thead><tr><th>Planned</th><th>Sets</th><th>Finished</th><th>Avg focus</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="muted" style="margin-top:8px;">"Finished" means the timer ran to zero. Ending a set early with a double press counts as cancelled. "Reliable up to" needs at least 3 sets with 75%+ finished.</div></div>`;
+  } else {
+    html += `<div class="card"><h2>How long you can focus</h2><div class="muted">This needs at least 3 sessions from the Pomodoro device (they record the planned length and whether you finished). You have ${D.n}.</div></div>`;
+  }
+
+  // subjects
+  if(R.subjects.length){
+    html += `<div class="card"><h2>Subjects</h2>${R.subjects.map(x=>`<div class="subject-bar-row">
+      <div class="subject-swatch" style="background:${x.color}"></div>
+      <div style="flex:1;font-size:13px;font-weight:700;">${escapeHtml(x.name)}</div>
+      <div class="subject-bar-track"><div class="subject-bar-fill" style="width:${Math.round(x.share*100)}%;background:${x.color}"></div></div>
+      <div class="subject-bar-time">${fmtDuration(x.sec)}${x.n>=3 ? ' · '+Math.round(x.rate*100)+'%' : ''}</div></div>`).join('')}
+      <div class="muted" style="margin-top:6px;">The % after the time is how many of that subject's sets you finished (shown once there are 3+).</div></div>`;
+  }
+
+  // consistency
+  const C = R.cons;
+  html += `<div class="card"><h2>Consistency</h2>
+    <div class="dots">${C.dots.map(d=>`<div class="dot14 ${d.has?'on':''}" title="${d.date}"></div>`).join('')}</div>
+    <div class="muted" style="margin:6px 0 10px;">Last 14 days · ${C.last14} studied · current streak ${C.streak} day${C.streak===1?'':'s'}</div>
+    ${C.spanDays>=14 ? `<div class="muted">Strongest day: <b>${WD_NAMES[C.bestWd]}</b> (${fmtDuration(C.wdAvg[C.bestWd])} avg) · Weakest: <b>${WD_NAMES[C.worstWd]}</b> (${fmtDuration(C.wdAvg[C.worstWd])} avg)</div>` : ''}</div>`;
+
+  // plan + tips
+  const P = R.plan;
+  html += `<div class="card fortune-card"><div class="fortune-label">🥝 Suggested plan for next week</div>
+    <div class="fortune-text" style="font-size:15px;">
+      • Set length: <b>${P.len} min</b> focus + <b>${P.brk} min</b> break <span class="muted">(${P.why})</span><br>
+      ${P.slot ? `• Best window: <b>${P.slot}</b> — your hardest subject goes here<br>` : ''}
+      ${P.first ? `• Start the window with: <b>${escapeHtml(P.first)}</b><br>` : ''}
+      • Daily minimum: one set, every day
+    </div></div>`;
+  html += `<div class="card"><h2>What to try</h2>${R.tips.map(t=>`<div class="tip"><div class="tip-icon">${t.icon}</div><div><div class="tip-title">${escapeHtml(t.title)}</div><div class="muted" style="font-size:13px;line-height:1.5;">${escapeHtml(t.text)}</div></div></div>`).join('')}</div>`;
+  html += `<div class="muted" style="text-align:center;padding:0 8px 8px;">These are simple patterns from your own records, not a diagnosis. Everything is calculated on this device; nothing is uploaded.</div>`;
+  return html;
+}
+function setInsRange(r){ state.insRange = r; render(); }
 
 /* ================= WEEKLY CALENDAR (inspo style) ================= */
 const DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
