@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#5B9A47">
-<title>Kiwi Study</title>
+<title>키위 스터디</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kiwi Study">
+<meta name="apple-mobile-web-app-title" content="키위 스터디">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Jua&family=Gowun+Dodum&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -133,17 +133,22 @@
     content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
     border-width:8px 8px 0 8px;border-style:solid;border-color:#fff transparent transparent transparent;
   }
-  #kiwi-total{font-size:28px;font-family:'Baloo 2';color:var(--accent-yellow);}
+  #kiwi-total{font-size:28px;font-family:'Baloo 2','Jua',sans-serif;color:var(--accent-yellow);}
   .kiwi-svg-wrap{width:170px;margin:6px auto 0;}
-  .kiwi-bob{animation:bob 2.6s ease-in-out infinite;transform-origin:center bottom;}
-  @keyframes bob{
-    0%,100%{transform:translateY(0) rotate(0deg);}
-    50%{transform:translateY(-8px) rotate(-1.5deg);}
+  .kiwi-svg{display:block;width:100%;height:auto;overflow:visible;}
+  /* 몸은 위아래로 살짝 움직이고 발은 땅에 그대로 있어요. 눈은 제자리에서 위아래로 납작해지며 감겨요 */
+  .kiwi-svg .kw-body{animation:kwBob 2.6s ease-in-out infinite;}
+  @keyframes kwBob{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-5px);}
   }
-  .kiwi-eye{animation:blink 4.2s ease-in-out infinite;transform-origin:center;}
-  @keyframes blink{
+  .kiwi-svg .kw-eye{transform-box:fill-box;transform-origin:50% 50%;animation:kwBlink 4.2s ease-in-out infinite;}
+  @keyframes kwBlink{
     0%,92%,100%{transform:scaleY(1);}
     95%{transform:scaleY(0.1);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .kiwi-svg .kw-body,.kiwi-svg .kw-eye{animation:none;}
   }
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
   .fortune-card{background:linear-gradient(135deg, #FFF9EC 0%, var(--green-soft) 100%);border:1px solid #EFE4C2;}
@@ -151,7 +156,7 @@
   .fortune-text{font-family:'Baloo 2','Jua',sans-serif;font-size:16px;color:var(--ink);line-height:1.4;}
   .stat-box{background:rgba(255,255,255,0.14);border-radius:14px;padding:10px;text-align:left;}
   .stat-box .label{font-size:11px;opacity:.85;}
-  .stat-box .value{font-size:17px;font-weight:800;font-family:'Baloo 2';}
+  .stat-box .value{font-size:17px;font-weight:800;font-family:'Baloo 2','Jua',sans-serif;}
 
   .subject-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
   .subject-swatch{width:12px;height:12px;border-radius:4px;flex-shrink:0;}
@@ -179,7 +184,7 @@
   /* ---------- Timetable (proportional fill) ---------- */
   .timetable{display:flex;flex-direction:column;gap:0;margin-top:6px;}
   .tt-row{display:flex;align-items:center;gap:8px;border-bottom:1px dashed #E4E9DE;padding:3px 0;}
-  .tt-time{width:52px;font-size:10px;color:var(--ink-soft);font-weight:700;flex-shrink:0;}
+  .tt-time{width:60px;font-size:10px;color:var(--ink-soft);font-weight:700;flex-shrink:0;}
   .tt-cells{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;}
   .tt-slot{height:15px;border-radius:4px;background:#F0F2EA;overflow:hidden;display:flex;}
   .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
@@ -201,7 +206,7 @@
 
   /* ---------- Pomodoro ---------- */
   .timer-ring-wrap{display:flex;justify-content:center;margin:14px 0 6px;}
-  .timer-display{font-family:'Baloo 2';font-size:44px;color:var(--green-deep);text-align:center;font-variant-numeric:tabular-nums;}
+  .timer-display{font-family:'Baloo 2','Jua',sans-serif;font-size:44px;color:var(--green-deep);text-align:center;font-variant-numeric:tabular-nums;}
   .timer-mode{text-align:center;font-weight:800;color:var(--green-leaf);font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
   .timer-controls{display:flex;gap:10px;justify-content:center;margin-top:14px;}
   .timer-controls button{flex:1;max-width:130px;}
@@ -241,7 +246,7 @@
   /* ---------- Insights ---------- */
   .ins-stat{background:var(--green-soft);border-radius:14px;padding:10px;}
   .ins-stat .label{font-size:11px;color:var(--ink-soft);font-weight:700;}
-  .ins-stat .value{font-size:18px;font-weight:800;font-family:'Baloo 2';color:var(--green-deep);}
+  .ins-stat .value{font-size:18px;font-weight:800;font-family:'Baloo 2','Jua',sans-serif;color:var(--green-deep);}
   .ins-big{font-family:'Baloo 2','Jua',sans-serif;font-size:24px;color:var(--green-deep);margin-bottom:2px;}
   .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
   .ins-bars{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--green-soft);}
@@ -259,6 +264,11 @@
   .tip:last-child{border-bottom:none;}
   .tip-icon{font-size:22px;line-height:1.2;}
   .tip-title{font-weight:800;font-size:14px;margin-bottom:2px;}
+  details.rules summary{cursor:pointer;color:var(--green-deep);font-size:14px;}
+  details.rules .rules-body{margin-top:10px;font-size:13px;line-height:1.6;}
+  details.rules h3{font-size:14px;margin:14px 0 4px;}
+  details.rules ul{margin:0;padding-left:18px;}
+  details.rules li{margin-bottom:3px;}
 
   /* ---------- Modal ---------- */
   .modal-overlay{
@@ -288,8 +298,8 @@
 <div id="app">
 
   <header class="topbar">
-    <div class="brand"><span class="dot"></span><h1>Kiwi Study</h1></div>
-    <button class="icon-btn" onclick="openSubjectModal()" aria-label="Subjects">
+    <div class="brand"><span class="dot"></span><h1>키위 스터디</h1></div>
+    <button class="icon-btn" onclick="openSubjectModal()" aria-label="과목 관리">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
     </button>
   </header>
@@ -297,12 +307,12 @@
   <main id="view"></main>
 
   <nav class="bottomnav">
-    <button data-tab="home" onclick="switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
-    <button data-tab="weekly" onclick="switchTab('weekly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Weekly</button>
-    <button data-tab="track" onclick="switchTab('track')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></svg>Tracker</button>
-    <button data-tab="calendar" onclick="switchTab('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendar</button>
-    <button data-tab="insights" onclick="switchTab('insights')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
-    <button data-tab="timer" onclick="switchTab('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Timer</button>
+    <button data-tab="home" onclick="switchTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>홈</button>
+    <button data-tab="weekly" onclick="switchTab('weekly')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>주간</button>
+    <button data-tab="track" onclick="switchTab('track')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/></svg>기록표</button>
+    <button data-tab="calendar" onclick="switchTab('calendar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>캘린더</button>
+    <button data-tab="insights" onclick="switchTab('insights')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>분석</button>
+    <button data-tab="timer" onclick="switchTab('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>타이머</button>
   </nav>
 </div>
 
@@ -310,11 +320,11 @@
 <div class="modal-overlay" id="subjectModal">
   <div class="modal-sheet" style="position:relative;">
     <button class="close-x" onclick="closeSubjectModal()">✕</button>
-    <h2>Subjects</h2>
+    <h2>과목</h2>
     <div id="subjectList"></div>
     <div class="add-row" style="margin-top:12px;">
-      <input type="text" id="newSubjectName" placeholder="e.g. Math">
-      <button class="primary" onclick="addSubject()">Add</button>
+      <input type="text" id="newSubjectName" placeholder="예: 수학">
+      <button class="primary" onclick="addSubject()">추가</button>
     </div>
     <div class="color-pick" id="newSubjectColors"></div>
     <div class="hex-row">
@@ -322,12 +332,12 @@
       <input type="text" id="newSubjectHexText" placeholder="#RRGGBB" maxlength="7" oninput="onHexText(this.value)">
     </div>
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--green-soft);">
-      <h2 style="font-size:14px;">Backup your data</h2>
-      <div class="muted" style="margin-bottom:10px;">Your study history lives only on this device. Export a backup regularly (or before switching phones/browsers) so you never lose it.</div>
+      <h2 style="font-size:14px;">데이터 백업</h2>
+      <div class="muted" style="margin-bottom:10px;">공부 기록은 이 기기에만 저장돼요. 기록을 잃지 않도록 주기적으로(또는 휴대폰·브라우저를 바꾸기 전에) 백업을 내보내 두세요.</div>
       <div class="add-row">
-        <button class="secondary" style="flex:1;" onclick="exportData()">⬇ Export backup</button>
+        <button class="secondary" style="flex:1;" onclick="exportData()">⬇ 백업 내보내기</button>
         <label class="secondary" style="flex:1;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-          ⬆ Import backup
+          ⬆ 백업 불러오기
           <input type="file" accept="application/json" style="display:none;" onchange="importDataFile(this)">
         </label>
       </div>
@@ -350,9 +360,9 @@ function loadData(){
   if(raw){ try{ return JSON.parse(raw); }catch(e){} }
   return {
     subjects:[
-      {id:'s1', name:'Math', color:'#6FA95E'},
-      {id:'s2', name:'English', color:'#E7B93F'},
-      {id:'s3', name:'Science', color:'#2E86C1'}
+      {id:'s1', name:'수학', color:'#6FA95E'},
+      {id:'s2', name:'영어', color:'#E7B93F'},
+      {id:'s3', name:'과학', color:'#2E86C1'}
     ],
     todos:{},        // { 'YYYY-MM-DD': [{id,text,done,subjectId}] }
     weekly:{},        // { 'YYYY-Www': { date:'', month:'', days:{sun:'',mon:'',...} } }
@@ -362,6 +372,22 @@ function loadData(){
 }
 let DATA = loadData();
 if(!DATA.sessions) DATA.sessions = [];
+// 예전 영어 과목 이름(Math/English/Science)을 한글로 바꿔 줘요. 같은 이름이 이미 있으면 기록을 합쳐요.
+(function migrateSubjectNames(){
+  const map = {Math:'수학', English:'영어', Science:'과학'};
+  let changed = false;
+  Object.keys(map).forEach(en=>{
+    const a = DATA.subjects.find(x=>x.name.trim()===en);
+    if(!a) return;
+    const b = DATA.subjects.find(x=>x.name.trim()===map[en]);
+    if(!b){ a.name = map[en]; changed = true; return; }
+    DATA.sessions.forEach(x=>{ if(x.subjectId===a.id) x.subjectId = b.id; });
+    Object.keys(DATA.todos||{}).forEach(d=>(DATA.todos[d]||[]).forEach(t=>{ if(t.subjectId===a.id) t.subjectId = b.id; }));
+    DATA.subjects = DATA.subjects.filter(x=>x!==a);
+    changed = true;
+  });
+  if(changed) save();
+})();
 function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); }
 
 /* ================= DATE HELPERS ================= */
@@ -381,17 +407,17 @@ function weekKey(dateStr){
 }
 function niceDate(dateStr){
   let d = new Date(dateStr+'T00:00:00');
-  return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'});
+  return d.toLocaleDateString('ko-KR',{month:'long', day:'numeric', weekday:'short'});
 }
 function hourLabel(h){
-  let ampm = h<12 ? 'AM':'PM';
+  let ampm = h<12 ? '오전':'오후';
   let hh = h%12; if(hh===0) hh=12;
-  return hh+':00 '+ampm;
+  return ampm+' '+hh+'시';
 }
 function timeLabel(h,m){
-  let ampm = h<12 ? 'AM':'PM';
+  let ampm = h<12 ? '오전':'오후';
   let hh = h%12; if(hh===0) hh=12;
-  return hh+':'+String(m).padStart(2,'0')+' '+ampm;
+  return ampm+' '+hh+':'+String(m).padStart(2,'0');
 }
 // slot index 0..143 -> real hour/minute, starting 6:00 AM, wrapping through the full day
 function slotToTime(idx){
@@ -467,12 +493,19 @@ function totalSecondsAllTime(){
   secs += liveStopwatchElapsed() + liveTimerElapsed();
   return secs;
 }
-// short display: "1h 20m" style — used where space is tight
+// 짧은 표시: "1시간 20분" / "45분"
 function fmtDuration(totalSeconds){
   let mins = Math.round(totalSeconds/60);
   let h = Math.floor(mins/60), m = mins%60;
-  if(h<=0) return m+'m';
-  return h+'h '+(m>0? m+'m':'');
+  if(h<=0) return m+'분';
+  return h+'시간'+(m>0? ' '+m+'분':'');
+}
+// 아주 좁은 곳(캘린더 칸)용: "45분" / "1:20"
+function fmtTiny(totalSeconds){
+  let mins = Math.round(totalSeconds/60);
+  let h = Math.floor(mins/60), m = mins%60;
+  if(h<=0) return m+'분';
+  return h+':'+String(m).padStart(2,'0');
 }
 // full digital display: "00:00:00" — used for per-subject precision
 function fmtHMS(totalSeconds){
@@ -552,102 +585,106 @@ function render(){
 }
 
 /* ================= KIWI SVG ================= */
+// 왼쪽을 보고 서 있는 키위새. 다리와 그림자는 몸 뒤에 그려서 발이 땅에 붙어 있고,
+// 숨쉬기·눈 깜빡임·부리 콕콕은 각 부위 자기 자리를 기준으로 움직여요.
 function kiwiSVG(size){
-  return `<svg viewBox="0 0 200 190" class="kiwi-bob" width="${size}">
-    <ellipse cx="100" cy="120" rx="62" ry="54" fill="#B27B4A"/>
-    <ellipse cx="100" cy="120" rx="62" ry="54" fill="#000" opacity="0.05"/>
-    <ellipse cx="70" cy="72" rx="30" ry="27" fill="#B27B4A"/>
-    <path d="M43 67 L4 74 L43 81 Z" fill="#DDBB6E"/>
-    <circle class="kiwi-eye" cx="64" cy="66" r="4.5" fill="#374A2E"/>
-    <ellipse cx="82" cy="170" rx="8" ry="4" fill="#DDBB6E"/>
-    <ellipse cx="118" cy="170" rx="8" ry="4" fill="#DDBB6E"/>
-    <rect x="79" y="158" width="6" height="14" rx="2" fill="#DDBB6E"/>
-    <rect x="115" y="158" width="6" height="14" rx="2" fill="#DDBB6E"/>
+  return `<svg viewBox="0 0 200 190" class="kiwi-svg" width="${size}" role="img" aria-label="키위새">
+    <rect x="79" y="150" width="6" height="22" rx="2" fill="#DDBB6E"/>
+    <rect x="115" y="150" width="6" height="22" rx="2" fill="#DDBB6E"/>
+    <ellipse cx="82" cy="171" rx="8" ry="4" fill="#DDBB6E"/>
+    <ellipse cx="118" cy="171" rx="8" ry="4" fill="#DDBB6E"/>
+    <g transform="translate(0,-14)"><g class="kw-body">
+      <ellipse cx="100" cy="120" rx="62" ry="54" fill="#B27B4A"/>
+      <ellipse cx="100" cy="120" rx="62" ry="54" fill="#000" opacity="0.05"/>
+      <ellipse cx="70" cy="72" rx="30" ry="27" fill="#B27B4A"/>
+      <path d="M43 67 L4 74 L43 81 Z" fill="#DDBB6E"/>
+      <circle class="kw-eye" cx="64" cy="66" r="4.5" fill="#374A2E"/>
+    </g></g>
   </svg>`;
 }
 function kiwiTimerBlock(bubbleId, size){
   return `<div class="kiwi-mini-wrap">
-    <div class="speech-bubble" id="${bubbleId}">Ready to focus!</div>
+    <div class="speech-bubble" id="${bubbleId}">집중할 준비 됐어요!</div>
     <div class="kiwi-svg-wrap" style="width:${size}px;">${kiwiSVG(size)}</div>
   </div>`;
 }
 
 /* ================= DAILY FORTUNE (365, one per day of the year) ================= */
-const FORTUNE_OPENERS = ["Your fortune:", "Today's fortune:", "The kiwi oracle says:", "Written in the leaves:", "A fortune for you:"];
+const FORTUNE_OPENERS = ["당신의 운세:", "오늘의 운세:", "키위 점괘:", "나뭇잎에 적힌 말:", "당신을 위한 한마디:"];
 const FORTUNE_CORES = [
-  "A quiet room will hold today's biggest breakthrough.",
-  "The next hour holds an idea worth writing down.",
-  "An old note will answer a new question.",
-  "Today's confusion turns into tomorrow's clarity.",
-  "A short break brings a long insight.",
-  "The page you skip is the one you'll need most.",
-  "Good luck favors the one who opens the book first.",
-  "A forgotten formula will resurface at just the right time.",
-  "Today's practice becomes next week's ease.",
-  "The answer is closer than it looks.",
-  "A single question today unlocks tomorrow's understanding.",
-  "Fortune favors the focused mind this afternoon.",
-  "The hardest subject holds today's sweetest reward.",
-  "A calm morning brings a clear evening.",
-  "Someone nearby holds the explanation you need.",
-  "Today's small effort earns tomorrow's big relief.",
-  "The next page turns confusion into confidence.",
-  "Luck sits quietly in the seat next to patience.",
-  "A late-night thought will make perfect sense tomorrow.",
-  "Today, a tricky problem meets its match.",
-  "The books on your shelf are quietly on your side.",
-  "Something you memorize today returns exactly when needed.",
-  "A study session begun in doubt will end in clarity.",
-  "Fortune favors the one who reviews before bed.",
-  "The next mistake teaches faster than the next success.",
-  "Your pen holds more answers than your worries do.",
-  "A short walk today clears the path to tonight's answer.",
-  "The subject you avoid is quietly waiting to be easy.",
-  "Today's notes become tomorrow's shortcut.",
-  "A well-rested mind finds what a tired one misses.",
-  "Somewhere in today's reading, a question answers itself.",
-  "The next quiz favors those who reviewed today.",
-  "A single flashcard today prevents tomorrow's panic.",
-  "Clarity arrives exactly when patience runs its course.",
-  "Today's careful reading saves tomorrow's rushed cramming.",
-  "The answer hides in the margin you almost skipped.",
-  "A five-minute review today avoids a fifty-minute regret.",
-  "Today, understanding arrives quieter than expected.",
-  "The next study session brings an unexpected shortcut.",
-  "Fortune smiles on the desk that stays a little longer.",
-  "Something reviewed twice today will not be forgotten.",
-  "The problem that seems impossible has a simple key.",
-  "A well-organized page brings a well-organized mind.",
-  "Today's confusion is next week's easy explanation.",
-  "Luck favors the one who checks their work twice.",
-  "A quiet hour today prevents a loud regret tomorrow.",
-  "The chapter you dread holds today's biggest reward.",
-  "Somewhere today, a small habit pays a large debt.",
-  "Fortune sides with whoever opens the notebook first.",
-  "Tonight's dream will make sense of today's lesson.",
-  "The answer key is closer than the shortcut you're hunting.",
-  "A single good night's sleep sharpens tomorrow's memory.",
-  "Today's practice problem becomes tomorrow's easy point.",
-  "The subject you fear most is secretly on your side.",
-  "A moment of doubt today precedes a moment of clarity.",
-  "Fortune favors the notebook that's actually opened.",
-  "The answer you're circling will land before sunset.",
-  "Today, a careless mistake teaches a lasting lesson.",
-  "A tidy desk today invites a tidy thought tomorrow.",
-  "The hour after lunch holds hidden focus.",
-  "Somewhere in today's work, a pattern reveals itself.",
-  "A returning question finally meets its answer today.",
-  "Fortune favors those who reread the confusing part.",
-  "Today's small review prevents tomorrow's big surprise.",
-  "The next practice test holds a pleasant surprise.",
-  "A quiet study session today outshines a loud one.",
-  "The answer arrives right after you stop searching for it.",
-  "Today, a familiar mistake will not repeat itself.",
-  "Fortune favors the early flashcard over the late cram.",
-  "The lesson you skimmed will return, better understood.",
-  "A short review tonight saves a long scramble tomorrow.",
-  "Somewhere today, patience quietly outperforms speed.",
-  "The next page holds more than you expect."
+  "조용한 방 안에서 오늘의 가장 큰 깨달음이 찾아와요.",
+  "앞으로 한 시간 안에 적어 둘 만한 아이디어가 떠올라요.",
+  "예전에 적어 둔 메모가 새로운 질문에 답해 줄 거예요.",
+  "오늘의 헷갈림이 내일의 또렷함이 돼요.",
+  "짧은 휴식이 긴 통찰을 데려와요.",
+  "건너뛴 그 페이지가 가장 필요한 페이지일지도 몰라요.",
+  "행운은 가장 먼저 책을 펴는 사람 편이에요.",
+  "잊고 있던 공식이 딱 필요한 순간에 떠올라요.",
+  "오늘의 연습이 다음 주의 여유가 돼요.",
+  "정답은 생각보다 가까이에 있어요.",
+  "오늘 던진 질문 하나가 내일의 이해를 열어 줘요.",
+  "오늘 오후에는 집중하는 마음에 행운이 따라요.",
+  "가장 어려운 과목이 오늘 가장 달콤한 보상을 줘요.",
+  "차분한 아침이 맑은 저녁을 만들어 줘요.",
+  "가까이에 당신이 찾는 설명을 가진 사람이 있어요.",
+  "오늘의 작은 노력이 내일의 큰 안도감이 돼요.",
+  "다음 페이지가 막막함을 자신감으로 바꿔 줄 거예요.",
+  "행운은 인내심 옆자리에 조용히 앉아 있어요.",
+  "늦은 밤의 생각이 내일 아침에는 딱 맞아떨어져요.",
+  "오늘, 까다로운 문제가 임자를 만나요.",
+  "책장에 꽂힌 책들이 조용히 당신 편을 들어 주고 있어요.",
+  "오늘 외운 것이 꼭 필요한 순간에 돌아와요.",
+  "의심으로 시작한 공부도 이해로 끝나요.",
+  "자기 전에 복습하는 사람에게 행운이 따라요.",
+  "다음 실수가 다음 성공보다 더 빨리 가르쳐 줘요.",
+  "걱정보다 당신의 펜이 더 많은 답을 알고 있어요.",
+  "오늘의 짧은 산책이 밤의 정답으로 가는 길을 열어 줘요.",
+  "피하고 있던 과목이 조용히 쉬워질 차례를 기다리고 있어요.",
+  "오늘의 필기가 내일의 지름길이 돼요.",
+  "푹 쉰 머리는 지친 머리가 놓친 것을 찾아내요.",
+  "오늘 읽는 글 어딘가에서 질문이 스스로 답을 찾아요.",
+  "다음 시험은 오늘 복습한 사람의 편이에요.",
+  "오늘 단어카드 한 장이 내일의 벼락치기를 막아 줘요.",
+  "인내심이 다할 즈음 또렷함이 찾아와요.",
+  "오늘 꼼꼼히 읽으면 내일 허둥대며 외울 일이 없어요.",
+  "정답은 대충 넘기려던 여백에 숨어 있어요.",
+  "오늘 5분 복습이 50분의 후회를 막아 줘요.",
+  "오늘의 이해는 생각보다 조용히 찾아와요.",
+  "다음 공부 시간에 뜻밖의 지름길을 발견해요.",
+  "책상에 조금 더 오래 앉아 있는 사람에게 행운이 웃어 줘요.",
+  "오늘 두 번 본 내용은 잊히지 않아요.",
+  "불가능해 보이는 문제에도 단순한 열쇠가 있어요.",
+  "정리된 페이지는 정리된 마음을 데려와요.",
+  "오늘의 헷갈림은 다음 주의 쉬운 설명이 돼요.",
+  "행운은 풀이를 한 번 더 확인하는 사람 편이에요.",
+  "오늘의 고요한 한 시간이 내일의 시끄러운 후회를 막아 줘요.",
+  "두려워하던 단원에 오늘의 가장 큰 보상이 숨어 있어요.",
+  "오늘 어딘가에서 작은 습관이 큰 빚을 갚아 줘요.",
+  "행운은 가장 먼저 공책을 펴는 사람 편이에요.",
+  "오늘 공부한 내용이 오늘 밤 꿈에서 정리돼요.",
+  "지름길을 찾는 것보다 해설지가 훨씬 가까이에 있어요.",
+  "하룻밤 푹 자면 내일의 기억력이 더 또렷해져요.",
+  "오늘 푼 연습문제가 내일의 쉬운 점수가 돼요.",
+  "가장 두려운 과목이 사실은 당신 편이에요.",
+  "오늘의 망설임 뒤에 또렷한 순간이 따라와요.",
+  "행운은 정말로 펼쳐 본 공책 편이에요.",
+  "맴돌던 답이 해 지기 전에 내려앉아요.",
+  "오늘 한 부주의한 실수가 오래가는 가르침이 돼요.",
+  "오늘 정리한 책상이 내일의 정돈된 생각을 불러와요.",
+  "점심 먹고 난 뒤의 한 시간에 숨은 집중력이 있어요.",
+  "오늘 공부하다 보면 어딘가에서 규칙이 모습을 드러내요.",
+  "자꾸 돌아오던 질문이 오늘 드디어 답을 만나요.",
+  "헷갈리는 부분을 다시 읽는 사람에게 행운이 따라요.",
+  "오늘의 작은 복습이 내일의 큰 놀람을 막아 줘요.",
+  "다음 모의고사에 기분 좋은 놀라움이 기다리고 있어요.",
+  "조용한 공부 한 번이 시끄러운 공부보다 훨씬 빛나요.",
+  "답은 찾기를 멈춘 바로 그 순간 찾아와요.",
+  "오늘은 익숙한 실수가 반복되지 않아요.",
+  "늦은 벼락치기보다 이른 단어카드가 행운을 불러요.",
+  "대충 훑고 지나간 내용이 더 깊이 이해되어 돌아와요.",
+  "오늘 밤의 짧은 복습이 내일의 긴 허둥댐을 막아 줘요.",
+  "오늘 어딘가에서 인내가 조용히 속도를 이겨요.",
+  "다음 페이지에는 기대한 것보다 더 많은 것이 있어요."
 ];
 function dayOfYear(d){
   const start = new Date(d.getFullYear(),0,0);
@@ -662,12 +699,12 @@ function todaysFortune(){
 
 /* ================= HOME ================= */
 function kiwiMessage(secs){
-  if(secs===0) return "Let's start studying today!";
-  if(secs<30*60) return "Nice warm-up! Keep going 🌱";
-  if(secs<60*60) return "You're building momentum!";
-  if(secs<120*60) return "Great focus today!";
-  if(secs<180*60) return "Wow, you're on fire! 🔥";
-  return "Incredible dedication today!! 🏆";
+  if(secs===0) return "오늘도 같이 공부해요!";
+  if(secs<30*60) return "좋은 시작이에요! 계속 가요 🌱";
+  if(secs<60*60) return "점점 속도가 붙고 있어요!";
+  if(secs<120*60) return "오늘 집중력 최고예요!";
+  if(secs<180*60) return "우와, 불타오르고 있어요! 🔥";
+  return "오늘 정말 대단해요!! 🏆";
 }
 function renderHome(){
   const t = today();
@@ -683,22 +720,22 @@ function renderHome(){
       <div class="subject-bar-track"><div class="subject-bar-fill" id="sbfill-${s.id}" style="width:${pct}%;background:${s.color}"></div></div>
       <div class="subject-bar-time" id="sbtime-${s.id}">${fmtHMS(secs)}</div>
     </div>`;
-  }).join('') || `<div class="empty-state"><div class="emoji">🥝</div>No subjects yet — add one below to get started!</div>`;
+  }).join('') || `<div class="empty-state"><div class="emoji">🥝</div>아직 과목이 없어요. 아래에서 과목을 추가해 보세요!</div>`;
 
   return `
   <div class="kiwi-stage">
     <div class="leaf-bg"></div>
     <div class="speech-bubble" id="kiwiSpeechBubble">${kiwiMessage(todaySecs)}</div>
     <div class="kiwi-svg-wrap">${kiwiSVG(170)}</div>
-    <div class="muted" style="color:#fff;opacity:.85;font-size:12px;margin-top:2px;">Studied today (cumulative)</div>
+    <div class="muted" style="color:#fff;opacity:.85;font-size:12px;margin-top:2px;">오늘 공부한 시간(누적)</div>
     <div id="kiwi-total">${fmtHMS(todaySecs)}</div>
     <div class="stat-grid">
-      <div class="stat-box" style="grid-column:1/-1;"><div class="label">This week</div><div class="value" id="statWeek">${fmtDuration(weekSecs)}</div></div>
+      <div class="stat-box" style="grid-column:1/-1;"><div class="label">이번 주(최근 7일)</div><div class="value" id="statWeek">${fmtDuration(weekSecs)}</div></div>
     </div>
   </div>
 
   <div class="card fortune-card">
-    <div class="fortune-label">🥝 Today's fortune</div>
+    <div class="fortune-label">🥝 오늘의 운세</div>
     <div class="fortune-text">${todaysFortune()}</div>
   </div>
 
@@ -707,7 +744,7 @@ function renderHome(){
   ${renderDeviceCard()}
 
   <div class="card">
-    <div class="row"><h2>Today by subject</h2><button class="secondary" onclick="openSubjectModal()">+ Subject</button></div>
+    <div class="row"><h2>오늘의 과목별 공부</h2><button class="secondary" onclick="openSubjectModal()">+ 과목</button></div>
     ${subjectRows}
   </div>
 
@@ -720,30 +757,30 @@ function renderStopwatchCard(){
   const subjOptions = DATA.subjects.map(s=>`<option value="${s.id}" ${state.stopwatch.subjectId===s.id?'selected':''}>${s.name}</option>`).join('');
   return `
   <div class="card" style="text-align:center;">
-    <div class="row" style="text-align:left;"><h2>Timer</h2></div>
+    <div class="row" style="text-align:left;"><h2>타이머</h2></div>
     ${kiwiTimerBlock('stopwatchKiwiBubble', 90)}
     <div class="timer-display" id="stopwatchDisplay" style="font-size:38px;">00:00:00</div>
     <div style="max-width:220px;margin:8px auto 0;">
       <select id="stopwatchSubject" onchange="state.stopwatch.subjectId=this.value" ${DATA.subjects.length===0?'disabled':''}>
-        ${subjOptions || '<option>Add a subject first</option>'}
+        ${subjOptions || '<option>먼저 과목을 추가해 주세요</option>'}
       </select>
     </div>
     <div class="timer-controls">
-      <button class="primary" id="stopwatchToggleBtn" onclick="toggleStopwatch()" ${DATA.subjects.length===0?'disabled':''}>Start</button>
-      <button class="secondary" onclick="stopAndLogStopwatch()">Stop &amp; Reset</button>
+      <button class="primary" id="stopwatchToggleBtn" onclick="toggleStopwatch()" ${DATA.subjects.length===0?'disabled':''}>시작</button>
+      <button class="secondary" onclick="stopAndLogStopwatch()">정지 및 초기화</button>
     </div>
   </div>`;
 }
 function stopwatchBubbleText(){
-  if(state.stopwatch.seconds===0) return "Ready to focus!";
+  if(state.stopwatch.seconds===0) return "집중할 준비 됐어요!";
   const txt = fmtHMS(state.stopwatch.seconds);
-  return state.stopwatch.running ? `I've focused for ${txt}!` : `Paused at ${txt}`;
+  return state.stopwatch.running ? `${txt} 동안 집중했어요!` : `${txt}에서 멈췄어요`;
 }
 function updateStopwatchDisplay(){
   const el = document.getElementById('stopwatchDisplay');
   if(el) el.textContent = fmtHMS(state.stopwatch.seconds);
   const btn = document.getElementById('stopwatchToggleBtn');
-  if(btn) btn.textContent = state.stopwatch.running ? 'Pause' : 'Start';
+  if(btn) btn.textContent = state.stopwatch.running ? '일시정지' : '시작';
   const bubble = document.getElementById('stopwatchKiwiBubble');
   if(bubble) bubble.textContent = stopwatchBubbleText();
 }
@@ -813,20 +850,20 @@ function renderHomeTodoCard(){
       <div class="todo-text ${item.done?'done':''}">${escapeHtml(item.text)}</div>
       <button class="todo-del" onclick="deleteTodo('${item.id}')">✕</button>
     </div>`;
-  }).join('') : `<div class="empty-state"><div class="emoji">📝</div>No to-dos yet for today.</div>`;
+  }).join('') : `<div class="empty-state"><div class="emoji">📝</div>오늘 할 일이 아직 없어요.</div>`;
 
   const subjOptions = DATA.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
 
   return `
   <div class="card">
-    <h2>To-do — today</h2>
+    <h2>오늘 할 일</h2>
     ${items}
     <div class="add-row">
-      <input type="text" id="todoInput" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTodo()">
+      <input type="text" id="todoInput" placeholder="할 일을 적어 보세요..." onkeydown="if(event.key==='Enter')addTodo()">
     </div>
     <div class="add-row">
-      <select id="todoSubject" style="flex:1;">${subjOptions || '<option value="">No subjects yet</option>'}</select>
-      <button class="primary" onclick="addTodo()">Add</button>
+      <select id="todoSubject" style="flex:1;">${subjOptions || '<option value="">과목이 없어요</option>'}</select>
+      <button class="primary" onclick="addTodo()">추가</button>
     </div>
   </div>`;
 }
@@ -852,7 +889,7 @@ function deleteTodo(id){
 }
 function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-/* ================= POMODORO DEVICE (Bluetooth BLE import) ================= */
+/* ================= POMODORO DEVICE (USB / Bluetooth 가져오기) ================= */
 // The Arduino stores finished sessions in its memory. After studying, press the button
 // on the Home tab: the page connects, sets the device clock, downloads ALL saved
 // sessions in one go, files them under the chosen subject, then clears the device.
@@ -888,26 +925,26 @@ function renderDeviceCard(){
   const opts = DATA.subjects.map(s=>`<option value="${s.id}" ${sid===s.id?'selected':''}>${escapeHtml(s.name)}</option>`).join('');
   return `
   <div class="card">
-    <h2>Pomodoro device</h2>
-    <div class="muted" style="margin-bottom:10px;">At the end of the day, plug the Arduino into this computer with the USB cable and press the button. Every saved session is added under its subject (국어, 영어, 수학, 과학, 사회, 한국사, 수행평가, 보고서).</div>
+    <h2>뽀모도로 기기</h2>
+    <div class="muted" style="margin-bottom:10px;">하루가 끝나면 아두이노를 USB 케이블로 이 컴퓨터에 연결하고 버튼을 누르세요. 저장된 기록이 과목별로 추가되고(국어, 영어, 수학, 과학, 사회, 한국사, 수행평가, 보고서), 가져온 기록은 아두이노에서 자동으로 지워져요.</div>
     <div class="add-row" style="margin-top:0;">
-      <button class="primary" style="flex:1;" onclick="serialConnect()">🔌 USB: import from Arduino</button>
+      <button class="primary" style="flex:1;" onclick="serialConnect()">🔌 USB로 아두이노에서 가져오기</button>
     </div>
     <details class="dev-details">
-      <summary class="muted">Bluetooth module (optional)</summary>
-      <div class="muted" style="margin:8px 0 6px;">Fallback subject for old-format records:</div>
+      <summary class="muted">블루투스 모듈 (선택)</summary>
+      <div class="muted" style="margin:8px 0 6px;">예전 형식 기록을 넣을 과목:</div>
       <select id="devSubject" onchange="state.devSubjectId=this.value" ${DATA.subjects.length?'':'disabled'}>
-        ${opts || '<option>Add a subject first</option>'}
+        ${opts || '<option>먼저 과목을 추가해 주세요</option>'}
       </select>
       <div class="add-row">
-        <button class="secondary" style="flex:1;" onclick="bleConnect()" ${DATA.subjects.length?'':'disabled'}>🔗 Bluetooth connect &amp; import</button>
+        <button class="secondary" style="flex:1;" onclick="bleConnect()" ${DATA.subjects.length?'':'disabled'}>🔗 블루투스 연결 후 가져오기</button>
       </div>
     </details>
-    <div class="muted" id="devStatus" style="margin-top:8px;">${escapeHtml(state.devMsg || 'Not connected')}</div>
+    <div class="muted" id="devStatus" style="margin-top:8px;">${escapeHtml(state.devMsg || '연결되지 않았어요')}</div>
     <details class="dev-details">
-      <summary class="muted">Can't use Bluetooth? Paste the device output instead</summary>
+      <summary class="muted">직접 붙여넣어 가져오기 (기기 출력 내용)</summary>
       <textarea class="dev-paste" id="devPaste" rows="4" placeholder="LOG,1,2026-12-18,14:30:00,25,1500,1,3.1792251000"></textarea>
-      <button class="secondary" style="width:100%;margin-top:6px;" onclick="pasteImport()">Import pasted text</button>
+      <button class="secondary" style="width:100%;margin-top:6px;" onclick="pasteImport()">붙여넣은 내용 가져오기</button>
     </details>
   </div>`;
 }
@@ -930,37 +967,37 @@ async function bleSend(text){                      // BLE writes are limited to 
 async function bleConnect(){
   const sel = document.getElementById('devSubject');
   if(sel && sel.value) state.devSubjectId = sel.value;
-  if(!DATA.subjects.length){ setDevStatus('Add a subject first (⚙ top right).'); return; }
+  if(!DATA.subjects.length){ setDevStatus('먼저 과목을 추가해 주세요 (오른쪽 위 ⚙).'); return; }
   if(!navigator.bluetooth){
-    setDevStatus('This browser has no Web Bluetooth. Use Chrome on Android/PC (iPhone: the Bluefy app), or paste the output below.');
+    setDevStatus('이 브라우저는 웹 블루투스를 지원하지 않아요. 안드로이드/PC의 크롬(아이폰은 Bluefy 앱)을 쓰거나 아래에 출력 내용을 붙여넣어 주세요.');
     return;
   }
   try{
-    setDevStatus('Choose your device…');
+    setDevStatus('기기를 선택해 주세요…');
     const d = await navigator.bluetooth.requestDevice({ acceptAllDevices:true, optionalServices:[BLE_SERVICE] });
-    setDevStatus('Connecting…');
+    setDevStatus('연결하는 중…');
     const server = await d.gatt.connect();
     const svc = await server.getPrimaryService(BLE_SERVICE);
     const ch = await svc.getCharacteristic(BLE_CHAR);
     await ch.startNotifications();
     ch.addEventListener('characteristicvaluechanged', bleOnData);
     d.addEventListener('gattserverdisconnected', ()=>{
-      if(dev.ctx){ dev.ctx = null; clearTimeout(dev.timer); setDevStatus('Disconnected before the import finished. Try again.'); }
+      if(dev.ctx){ dev.ctx = null; clearTimeout(dev.timer); setDevStatus('가져오기가 끝나기 전에 연결이 끊어졌어요. 다시 시도해 주세요.'); }
     });
     dev.dev = d; dev.ch = ch; dev.buf = '';
     dev.ctx = newImportCtx();
-    setDevStatus('Importing sessions…');
+    setDevStatus('기록을 가져오는 중…');
     dev.timer = setTimeout(()=>{
       if(!dev.ctx) return;
       dev.ctx = null;
-      setDevStatus('No response from the device. Is it powered on and running?');
+      setDevStatus('기기에서 응답이 없어요. 전원이 켜져 있나요?');
       try{ d.gatt.disconnect(); }catch(e){}
     }, 20000);
     await bleSend(bleTimeCommand());               // sync the device clock from this phone/PC
     await bleSend('D');                            // ask for every saved session
   }catch(e){
     dev.ctx = null; clearTimeout(dev.timer);
-    setDevStatus('Failed: '+(e && e.message ? e.message : e));
+    setDevStatus('실패했어요: '+(e && e.message ? e.message : e));
   }
 }
 
@@ -1047,10 +1084,10 @@ async function devFinish(viaBle){
   save();
   setDevStatus(
     c.added || c.dup || c.unknown.length
-      ? `Imported ${c.added} session(s)`
-        + (c.dup ? `, ${c.dup} already imported` : '')
-        + (c.unknown.length ? `, ${c.unknown.length} without a known time (placed approximately)` : '')
-      : 'Nothing new on the device.'
+      ? `${c.added}개 기록을 가져왔어요`
+        + (c.dup ? `, ${c.dup}개는 이미 가져온 기록이에요` : '')
+        + (c.unknown.length ? `, ${c.unknown.length}개는 시각을 몰라 대략적인 시간에 넣었어요` : '')
+      : '기기에 새로 가져올 기록이 없어요.'
   );
   if(viaBle === 'serial'){
     try{ await serialSend('CLEAR'); await new Promise(r=>setTimeout(r,300)); }catch(e){}   // free the device memory
@@ -1075,22 +1112,22 @@ async function serialClose(){
 }
 async function serialConnect(){
   if(!('serial' in navigator)){
-    setDevStatus('USB needs Chrome or Edge on a computer (not Safari/Firefox/phone). Or paste the device output below.');
+    setDevStatus('USB 연결은 컴퓨터의 크롬 또는 엣지에서만 돼요(사파리·파이어폭스·휴대폰은 안 돼요). 아래에 기기 출력 내용을 붙여넣어도 돼요.');
     return;
   }
   try{
-    setDevStatus('Choose the Arduino port…');
+    setDevStatus('아두이노 포트를 선택해 주세요…');
     const port = await navigator.serial.requestPort();
     await port.open({ baudRate:115200 });
     dev.port = port; dev.buf = '';
     dev.writer = port.writable.getWriter();
     dev.ctx = newImportCtx();
-    setDevStatus('Waiting for the Arduino to restart…');
+    setDevStatus('아두이노가 다시 시작하기를 기다리는 중…');
     // Opening the port restarts an Arduino Uno. Read in the background, then ask for the data.
     dev.timer = setTimeout(()=>{
       if(!dev.ctx) return;
       dev.ctx = null;
-      setDevStatus('No response from the Arduino. Check the cable, close the Arduino IDE serial monitor, and try again.');
+      setDevStatus('아두이노에서 응답이 없어요. 케이블을 확인하고, 아두이노 IDE의 시리얼 모니터를 닫은 뒤 다시 시도해 주세요.');
       serialClose();
     }, 20000);
     (async()=>{
@@ -1112,20 +1149,20 @@ async function serialConnect(){
     })();
     await new Promise(r=>setTimeout(r,2500));        // bootloader + start-up
     if(!dev.ctx) return;
-    setDevStatus('Importing sessions…');
+    setDevStatus('기록을 가져오는 중…');
     await serialSend(bleTimeCommand());              // sets the optional clock module, harmless otherwise
     await serialSend('D');                           // ask for every saved session
   }catch(e){
     dev.ctx = null; clearTimeout(dev.timer);
     await serialClose();
-    setDevStatus('Failed: '+(e && e.message ? e.message : e));
+    setDevStatus('실패했어요: '+(e && e.message ? e.message : e));
   }
 }
 
 function pasteImport(){
   const ta = document.getElementById('devPaste');
   if(!ta || !ta.value.trim()) return;
-  if(!DATA.subjects.length){ setDevStatus('Add a subject first (⚙ top right).'); return; }
+  if(!DATA.subjects.length){ setDevStatus('먼저 과목을 추가해 주세요 (오른쪽 위 ⚙).'); return; }
   const sel = document.getElementById('devSubject');
   if(sel && sel.value) state.devSubjectId = sel.value;
   dev.ctx = newImportCtx();
@@ -1133,28 +1170,28 @@ function pasteImport(){
   devFinish(false);
 }
 
-/* ================= INSIGHTS (study-style analysis, computed on this device only) ================= */
+/* ================= INSIGHTS (학습 성향 분석 — 이 기기 안에서만 계산해요) ================= */
 const BANDS = [
-  {key:'morning',   label:'Morning',   range:'5am–12pm',  emoji:'🌅', test:h=>h>=5 && h<12},
-  {key:'afternoon', label:'Afternoon', range:'12–6pm',    emoji:'☀️', test:h=>h>=12 && h<18},
-  {key:'evening',   label:'Evening',   range:'6–10pm',    emoji:'🌆', test:h=>h>=18 && h<22},
-  {key:'night',     label:'Night',     range:'10pm–5am',  emoji:'🌙', test:h=>h>=22 || h<5}
+  {key:'morning',   label:'아침',  range:'오전 5시~낮 12시', emoji:'🌅', test:h=>h>=5 && h<12},
+  {key:'afternoon', label:'오후',  range:'낮 12시~오후 6시', emoji:'☀️', test:h=>h>=12 && h<18},
+  {key:'evening',   label:'저녁',  range:'오후 6시~10시',   emoji:'🌆', test:h=>h>=18 && h<22},
+  {key:'night',     label:'밤',    range:'밤 10시~새벽 5시', emoji:'🌙', test:h=>h>=22 || h<5}
 ];
 const LEN_BUCKETS = [
-  {label:'≤15 min', lo:1,  hi:15},
-  {label:'16–25',   lo:16, hi:25},
-  {label:'26–40',   lo:26, hi:40},
-  {label:'41–60',   lo:41, hi:60},
-  {label:'60+',     lo:61, hi:999}
+  {label:'15분 이하', lo:1,  hi:15},
+  {label:'16~25분',   lo:16, hi:25},
+  {label:'26~40분',   lo:26, hi:40},
+  {label:'41~60분',   lo:41, hi:60},
+  {label:'60분 초과', lo:61, hi:999}
 ];
-const WD_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const WD_NAMES = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
 
 function insightSessions(range){
   const t = today();
   const from = range==='all' ? '0000-00-00' : addDays(t, -(parseInt(range,10)-1));
   return DATA.sessions.filter(s=>s.date>=from && s.date<=t);
 }
-// Start time is trustworthy unless the device had no clock (placed approximately) or it is an older import
+// 시작 시각을 믿을 수 있는지: 아두이노에 시계가 없어서 대략 배치한 기록, 또는 예전 방식으로 가져온 기록은 제외해요
 function isApprox(s){
   return s.approx===true || (typeof s.id==='string' && s.id.indexOf('dev')===0 && s.planned===undefined);
 }
@@ -1164,7 +1201,12 @@ function median(a){
   return b.length%2 ? b[m] : (b[m-1]+b[m])/2;
 }
 function round5(x){ return Math.round(x/5)*5; }
-function hourText(h){ h=((h%24)+24)%24; const ap=h<12?'am':'pm'; const hh=h%12===0?12:h%12; return hh+ap; }
+function hourText(h){
+  h=((h%24)+24)%24;
+  if(h===0) return '자정';
+  if(h===12) return '정오';
+  return (h<12?'오전 ':'오후 ')+(h%12)+'시';
+}
 
 function analyzeStudy(range){
   const S = insightSessions(range);
@@ -1175,7 +1217,7 @@ function analyzeStudy(range){
   R.days = Object.keys(dayMap).length;
   R.avgPerDay = R.days ? R.totalSec/R.days : 0;
 
-  // ---- time of day (only sessions with a trustworthy start time) ----
+  // ---- 시간대 (시작 시각이 정확한 기록만) ----
   const hours = new Array(24).fill(0);
   let exactMin = 0;
   S.filter(s=>!isApprox(s)).forEach(s=>{
@@ -1200,14 +1242,14 @@ function analyzeStudy(range){
   const share = k => bands.find(b=>b.key===k).share;
   let type = null;
   if(exactMin >= 120){
-    if(share('night') >= 0.30) type = {name:'Night owl', emoji:'🦉'};
-    else if(share('morning') >= 0.40) type = {name:'Early bird', emoji:'🐦'};
-    else if(share('afternoon') >= share('evening')) type = {name:'Daytime studier', emoji:'☀️'};
-    else type = {name:'Evening studier', emoji:'🌆'};
+    if(share('night') >= 0.30) type = {key:'owl', name:'올빼미형', emoji:'🦉'};
+    else if(share('morning') >= 0.40) type = {key:'bird', name:'아침형', emoji:'🐦'};
+    else if(share('afternoon') >= share('evening')) type = {key:'day', name:'낮 공부형', emoji:'☀️'};
+    else type = {key:'eve', name:'저녁 공부형', emoji:'🌆'};
   }
   R.tod = { hours, exactMin, bands, peakStart, type, hasPeak: exactMin>=120 };
 
-  // ---- set length / cancel behaviour (sessions that came from the device) ----
+  // ---- 세트 길이 / 중도 포기 (아두이노에서 가져온 기록) ----
   const D = S.filter(s=>typeof s.planned==='number' && s.planned>0 && !s.cont);
   const done = D.filter(s=>s.done===1);
   const cancelled = D.filter(s=>s.done!==1);
@@ -1234,7 +1276,7 @@ function analyzeStudy(range){
     longestMin: D.length ? Math.max(...D.map(s=>s.durSec))/60 : null
   };
 
-  // ---- subjects ----
+  // ---- 과목 ----
   const bySub = {};
   S.forEach(s=>{
     const o = bySub[s.subjectId] || (bySub[s.subjectId] = {sec:0, n:0, ok:0});
@@ -1243,14 +1285,14 @@ function analyzeStudy(range){
   });
   R.subjects = Object.keys(bySub).map(id=>{
     const sub = subjectById(id), o = bySub[id];
-    return { id, name: sub ? sub.name : '(deleted)', color: sub ? sub.color : '#ccc',
+    return { id, name: sub ? sub.name : '(삭제된 과목)', color: sub ? sub.color : '#ccc',
       sec:o.sec, share: R.totalSec ? o.sec/R.totalSec : 0, n:o.n, rate:o.n ? o.ok/o.n : null };
   }).sort((a,b)=>b.sec-a.sec);
   const t7 = new Set(); for(let i=0;i<7;i++) t7.add(addDays(today(), -i));
   const recentIds = new Set(DATA.sessions.filter(s=>t7.has(s.date)).map(s=>s.subjectId));
   R.neglected = R.subjects.filter(x=>!recentIds.has(x.id) && subjectById(x.id));
 
-  // ---- consistency ----
+  // ---- 꾸준함 ----
   let last7 = 0, last14 = 0; const dots = [];
   for(let i=13;i>=0;i--){
     const d = addDays(today(), -i), has = totalSecondsOnDate(d) > 0;
@@ -1276,15 +1318,15 @@ function analyzeStudy(range){
 
 function buildPlan(R){
   const d = R.dev;
-  let len = 25, why = 'the classic starting point';
+  let len = 25, why = '가장 무난한 기본값이에요';
   if(d.n >= 3){
-    if(d.reliableMax){ len = d.reliableMax; why = `you reliably finish sets up to about ${d.reliableMax} min`; }
-    else if(d.medianQuitMin){ len = Math.max(10, round5(d.medianQuitMin*0.8)); why = `when you stop early it is usually around ${Math.round(d.medianQuitMin)} min`; }
-    if(d.rate!==null && d.rate>=0.9 && d.n>=6){ len += 5; why += ' — and you finish almost everything, so stretch by 5'; }
+    if(d.reliableMax){ len = d.reliableMax; why = `${d.reliableMax}분짜리 세트까지는 꾸준히 끝내고 있어요`; }
+    else if(d.medianQuitMin){ len = Math.max(10, round5(d.medianQuitMin*0.8)); why = `중간에 멈출 때는 보통 ${Math.round(d.medianQuitMin)}분쯤이에요`; }
+    if(d.rate!==null && d.rate>=0.9 && d.n>=6){ len += 5; why += ' · 거의 다 끝내고 있어서 5분 늘렸어요'; }
   }
   len = Math.min(60, Math.max(10, len));
   const brk = len <= 30 ? 5 : 10;
-  const slot = R.tod.hasPeak ? `${hourText(R.tod.peakStart)}–${hourText(R.tod.peakStart+2)}` : null;
+  const slot = R.tod.hasPeak ? `${hourText(R.tod.peakStart)}~${hourText(R.tod.peakStart+2)}` : null;
   const subjWithRate = R.subjects.filter(x=>x.n>=3 && x.rate!==null).sort((a,b)=>a.rate-b.rate)[0];
   const first = subjWithRate && subjWithRate.rate < 0.75 ? subjWithRate.name : (R.subjects.length>1 ? R.subjects[R.subjects.length-1].name : null);
   return { len, why, brk, slot, first };
@@ -1296,171 +1338,227 @@ function buildTips(R){
 
   if(d.n >= 3){
     if(d.rate < 0.6 && d.n >= 5){
-      tips.push({icon:'⏱️', title:'Make your sets shorter', text:`You finish ${pct(d.rate)} of the sets you start. Try ${R.plan.len}-minute sets for a week, and add 5 minutes only after you finish most of them. Finished short sets build more focus than abandoned long ones.`});
+      tips.push({icon:'⏱️', title:'세트를 더 짧게 잡아 봐요', text:`시작한 세트 중 ${pct(d.rate)}만 끝까지 해냈어요. 일주일 동안 ${R.plan.len}분 세트로 해 보고, 대부분 끝낼 수 있을 때 5분씩 늘려 보세요. 끝까지 해낸 짧은 세트가 중간에 포기한 긴 세트보다 집중력을 더 키워 줘요.`});
     } else if(d.rate >= 0.9 && d.n >= 6){
-      tips.push({icon:'🚀', title:'You are ready to stretch', text:`You finish ${pct(d.rate)} of your sets. Try ${R.plan.len} minutes next week; if you still finish most of them, keep climbing in 5-minute steps toward deeper work.`});
+      tips.push({icon:'🚀', title:'이제 조금 늘려 볼 때예요', text:`세트의 ${pct(d.rate)}를 끝까지 해내고 있어요. 다음 주에는 ${R.plan.len}분으로 해 보고, 그래도 대부분 끝낸다면 5분씩 더 늘려 가며 더 깊이 몰입해 보세요.`});
     } else {
-      const extra = (d.longN>=3 && d.longRate!==null) ? ` Your sets longer than ${d.reliableMax} minutes are finished only ${pct(d.longRate)} of the time, so those are the ones to avoid for now.` : '';
-      tips.push({icon:'⏱️', title:'Keep your set length steady', text:`You finish ${pct(d.rate)} of your sets. Stay around ${R.plan.len} minutes and aim to push that above 80% before making sets longer.${extra}`});
+      const extra = (d.longN>=3 && d.longRate!==null) ? ` ${d.reliableMax}분보다 긴 세트는 ${pct(d.longRate)}만 끝냈어요. 당분간은 그보다 길게 잡지 않는 게 좋아요.` : '';
+      tips.push({icon:'⏱️', title:'세트 길이를 지금처럼 유지해요', text:`세트의 ${pct(d.rate)}를 끝까지 해내고 있어요. ${R.plan.len}분 안팎을 유지하면서 완료율을 80% 위로 올린 다음에 길이를 늘려 보세요.${extra}`});
     }
     if(d.cancelled >= 3 && d.earlyQuits >= 2 && d.earlyQuits/d.cancelled >= 0.4){
-      tips.push({icon:'🚪', title:'Many quits happen in the first 5 minutes', text:'That usually means the start is the hard part, not the length. Before you press start: phone out of reach, materials open, one concrete goal ("do 5 problems"). Begin the day with a 10–15 minute warm-up set.'});
+      tips.push({icon:'🚪', title:'그만두는 순간이 시작 5분 안에 몰려 있어요', text:'길이보다 "시작"이 가장 어려운 단계라는 뜻이에요. 시작 버튼을 누르기 전에 휴대폰은 멀리 두고, 교재를 펴 놓고, "문제 5개 풀기"처럼 구체적인 목표를 하나 정하세요. 하루의 첫 세트는 10~15분짜리 워밍업으로 시작해 보세요.'});
     } else if(!d.reliableMax && d.cancelled >= 3 && d.quitFrac !== null && d.quitFrac < 0.6){
-      tips.push({icon:'📉', title:'You tend to drop off about halfway', text:`When you stop early you are typically ${pct(d.quitFrac)} of the way through. Choosing a set length near ${Math.max(10, round5(d.medianQuitMin))} minutes would turn most of those into finished sets.`});
+      tips.push({icon:'📉', title:'절반쯤에서 집중이 끊기는 편이에요', text:`중간에 멈출 때는 보통 계획한 시간의 ${pct(d.quitFrac)} 지점이에요. ${Math.max(10, round5(d.medianQuitMin))}분 안팎으로 세트를 잡으면 그 세트들이 대부분 끝까지 해낸 세트로 바뀔 거예요.`});
     }
   }
 
   if(tod.hasPeak){
     const w = R.plan.slot;
     const night = tod.bands.find(b=>b.key==='night').share;
-    if(tod.type.name==='Night owl'){
-      tips.push({icon:'🦉', title:'Night owl: protect your sleep', text:`${pct(night)} of your study time is between 10pm and 5am. Put your hardest subject in your best window (${w}) rather than late at night, and keep a fixed stop time. Teens generally need about 8–10 hours of sleep, and sleep is when what you studied gets consolidated into memory.`});
-    } else if(tod.type.name==='Early bird'){
-      tips.push({icon:'🐦', title:'Early bird: use your mornings for the hard stuff', text:`Your focus peaks around ${w}. Do new or difficult material then, and keep evenings for light review, flashcards, and tidying notes.`});
+    if(tod.type.key==='owl'){
+      tips.push({icon:'🦉', title:'올빼미형: 잠을 꼭 지켜 주세요', text:`공부 시간의 ${pct(night)}가 밤 10시~새벽 5시에 몰려 있어요. 가장 어려운 과목은 한밤중이 아니라 집중이 가장 잘 되는 시간대(${w})에 배치하고, 마무리 시각을 정해 두세요. 청소년은 보통 8~10시간의 수면이 필요하고, 공부한 내용은 자는 동안 기억으로 굳어져요.`});
+    } else if(tod.type.key==='bird'){
+      tips.push({icon:'🐦', title:'아침형: 어려운 공부는 아침에', text:`집중이 가장 잘 되는 시간은 ${w}쯤이에요. 새로운 내용이나 어려운 내용은 이 시간에 하고, 저녁에는 가벼운 복습, 단어카드, 노트 정리를 하세요.`});
     } else {
-      tips.push({icon:tod.type.emoji, title:`Your best window is ${w}`, text:'Protect this window: schedule your hardest subject here and keep chores, messages and games outside it.'});
+      tips.push({icon:tod.type.emoji, title:`가장 좋은 시간대는 ${w}예요`, text:'가장 어려운 과목을 이 시간대에 배치하고, 메신저·게임·집안일은 이 시간 밖으로 미뤄 두세요.'});
     }
-    if(night >= 0.15 && tod.type.name!=='Night owl'){
-      tips.push({icon:'🌙', title:'Watch the late sessions', text:`${pct(night)} of your study is after 10pm. Late sets are fine occasionally, but if they cut into sleep they usually cost more than they give.`});
+    if(night >= 0.15 && tod.type.key!=='owl'){
+      tips.push({icon:'🌙', title:'늦은 시간 공부는 조심해요', text:`공부의 ${pct(night)}가 밤 10시 이후예요. 가끔은 괜찮지만, 잠을 줄이면서까지 하면 얻는 것보다 잃는 것이 더 많아요.`});
     }
   }
 
   const bad = R.subjects.filter(x=>x.n>=3 && x.rate!==null && x.rate<0.6).sort((a,b)=>a.rate-b.rate)[0];
   if(bad){
-    tips.push({icon:'🎯', title:`${bad.name} is where you quit most`, text:`You finish only ${pct(bad.rate)} of your ${bad.name} sets. Use shorter sets (about 15 minutes) with a very specific goal, such as "finish 5 problems" or "summarise one page from memory".`});
+    tips.push({icon:'🎯', title:`'${bad.name}' 과목에서 가장 많이 포기해요`, text:`'${bad.name}' 과목은 세트의 ${pct(bad.rate)}만 끝까지 해냈어요. 15분 안팎의 짧은 세트에 "문제 5개 풀기", "한 쪽을 보지 않고 요약하기"처럼 아주 구체적인 목표를 붙여 보세요.`});
   }
   if(R.subjects.length >= 2 && R.subjects[0].share > 0.5){
-    tips.push({icon:'🔀', title:'Mix your subjects', text:`${R.subjects[0].name} takes ${pct(R.subjects[0].share)} of your time. Alternating subjects across the day (interleaving) and revisiting older material makes learning stick better than one long block.`});
+    tips.push({icon:'🔀', title:'과목을 섞어 보세요', text:`'${R.subjects[0].name}' 과목이 전체 공부 시간의 ${pct(R.subjects[0].share)}를 차지해요. 하루 동안 과목을 번갈아 공부하고 예전에 배운 내용을 다시 꺼내 보면(교차 학습), 한 과목만 길게 하는 것보다 기억에 오래 남아요.`});
   }
   if(R.neglected.length){
-    tips.push({icon:'📚', title:'Subjects you have not touched this week', text:`${R.neglected.slice(0,3).map(x=>x.name).join(', ')} ${R.neglected.length>1?'have':'has'} had no study in the last 7 days. Put one short set for ${R.neglected.length>1?'each':'it'} on the calendar before the weekend.`});
+    tips.push({icon:'📚', title:'이번 주에 손대지 않은 과목이 있어요', text:`${R.neglected.slice(0,3).map(x=>"'"+x.name+"'").join(', ')} 과목은 최근 7일 동안 공부 기록이 없어요. 주말 전에 과목마다 짧은 세트 하나씩을 일정에 넣어 보세요.`});
   }
 
   if(c.last7 < 4){
-    tips.push({icon:'📅', title:'Build the daily habit first', text:`You studied on ${c.last7} of the last 7 days. A small daily minimum (even one 15-minute set) beats a long session once in a while. Keep it so easy you cannot skip it.`});
+    tips.push({icon:'📅', title:'먼저 매일 하는 습관부터 만들어요', text:`최근 7일 중 ${c.last7}일 공부했어요. 가끔 길게 하는 것보다 매일 최소한(15분 세트 한 번이라도) 하는 편이 더 효과적이에요. 빼먹을 수 없을 만큼 쉽게 정해 두세요.`});
   } else if(c.streak >= 5){
-    tips.push({icon:'🔥', title:`${c.streak}-day streak — keep it alive`, text:'Consistency is your strength. On low-energy days, do just one short set to keep the chain going.'});
+    tips.push({icon:'🔥', title:`${c.streak}일 연속! 계속 이어 가 봐요`, text:'꾸준함이 당신의 강점이에요. 기운이 없는 날에도 짧은 세트 하나만 해서 연속 기록을 이어 가세요.'});
   }
   if(R.cons.spanDays >= 14 && R.cons.wdAvg[c.worstWd] < R.cons.wdAvg[c.bestWd]*0.4){
-    tips.push({icon:'🗓️', title:`${WD_NAMES[c.worstWd]} is your weakest day`, text:`You study far less on ${WD_NAMES[c.worstWd]}s than on ${WD_NAMES[c.bestWd]}s. Plan a lighter, fixed routine for that day, such as one review set, instead of leaving it empty.`});
+    tips.push({icon:'🗓️', title:`${WD_NAMES[c.worstWd]}이 가장 약한 요일이에요`, text:`${WD_NAMES[c.worstWd]}에는 ${WD_NAMES[c.bestWd]}보다 공부를 훨씬 적게 해요. 비워 두지 말고, 복습 세트 하나처럼 가볍고 고정된 루틴을 정해 보세요.`});
   }
 
-  tips.push({icon:'🧠', title:'Make each minute count', text:'At the end of every set, close your notes and write down three things you remember. Review the same material again within 24 hours, then after a few days. Recalling from memory beats re-reading.'});
+  tips.push({icon:'🧠', title:'한 세트가 끝나면 꼭 떠올려 보세요', text:'세트가 끝날 때마다 노트를 덮고 기억나는 것 세 가지를 적어 보세요. 같은 내용을 24시간 안에 한 번, 며칠 뒤에 또 한 번 복습하세요. 다시 읽기보다 기억을 떠올리는 것이 훨씬 효과적이에요.'});
   return tips;
 }
 
-function fmtMin(m){ return m===null || m===undefined ? '–' : Math.round(m)+'m'; }
+function fmtMin(m){ return m===null || m===undefined ? '–' : Math.round(m)+'분'; }
+
+// 분석에 쓰는 기준을 사용자에게 그대로 보여 주는 카드
+function rulesCard(){
+  return `<details class="card rules">
+    <summary><b>📐 분석 기준 보기</b></summary>
+    <div class="rules-body">
+      <h3>언제부터 분석해요?</h3>
+      <ul>
+        <li>기록이 <b>5개 이상</b>이고 <b>3일 이상</b>에 걸쳐 있어야 해요.</li>
+        <li>기간은 위쪽 버튼으로 최근 30일 / 전체 중에서 골라요.</li>
+        <li>2주 정도 쌓이면 결과가 훨씬 믿을 만해져요.</li>
+      </ul>
+      <h3>낮·밤 유형</h3>
+      <ul>
+        <li>시작 시각이 <b>정확한</b> 기록만 써요. 아두이노에 시계 모듈이 없어서 시각을 대략 넣은 기록은 빠져요. 정확한 기록이 합쳐서 <b>120분 이상</b>이어야 해요.</li>
+        <li>밤(22시~5시) 비중 <b>30% 이상</b> → 🦉 올빼미형</li>
+        <li>그 외에 아침(5시~12시) 비중 <b>40% 이상</b> → 🐦 아침형</li>
+        <li>그 외에는 오후(12~18시)가 저녁(18~22시)보다 많거나 같으면 ☀️ 낮 공부형, 아니면 🌆 저녁 공부형</li>
+        <li>가장 집중이 잘 되는 시간대는 연속된 <b>2시간</b> 중 공부 시간이 가장 많은 구간이에요.</li>
+      </ul>
+      <h3>얼마나 집중할 수 있는지</h3>
+      <ul>
+        <li>아두이노 기록 <b>3개 이상</b>이 필요해요. 이 기록에는 계획한 시간과 끝까지 했는지가 함께 저장돼요.</li>
+        <li><b>끝까지 함</b> = 타이머가 0이 될 때까지 간 세트, <b>포기</b> = 따닥(두 번 빠르게) 눌러 일찍 끝낸 세트</li>
+        <li>계획 시간을 15분 이하 / 16~25 / 26~40 / 41~60 / 60분 초과로 나눠 완주율을 봐요.</li>
+        <li>'믿고 할 수 있는 길이' = 세트가 <b>3개 이상</b>이고 완주율이 <b>75% 이상</b>인 구간에서 끝까지 해낸 가장 긴 계획 시간이에요.</li>
+        <li>'보통 멈추는 시점' = 포기한 세트들의 중앙값이에요. 5분 안에 그만둔 것은 '초반 포기'로 세요.</li>
+      </ul>
+      <h3>다음 주 계획 만드는 법</h3>
+      <ul>
+        <li>세트 길이: 믿고 할 수 있는 길이가 있으면 그 길이, 없으면 '보통 멈추는 시점'의 80%(5분 단위, 최소 10분), 기록이 부족하면 25분이에요.</li>
+        <li>완주율이 <b>90% 이상</b>이고 세트가 <b>6개 이상</b>이면 5분을 더해요. 최종 길이는 10~60분 사이로 맞춰요.</li>
+        <li>쉬는 시간: 세트가 30분 이하면 5분, 더 길면 10분이에요.</li>
+        <li>먼저 할 과목: 완주율이 75% 미만인 과목(세트 3개 이상) 중 가장 낮은 과목, 없으면 공부 시간이 가장 적은 과목이에요.</li>
+      </ul>
+      <h3>'이렇게 해 보세요' 조건</h3>
+      <ul>
+        <li>완주율 60% 미만(세트 5개 이상) → 세트를 줄이기 / 90% 이상(세트 6개 이상) → 조금 늘리기 / 그 사이 → 유지하기</li>
+        <li>포기한 세트가 3개 이상이고 그중 40% 이상이 5분 안이면 → '시작이 어렵다'는 조언</li>
+        <li>믿고 할 수 있는 길이가 없고, 포기 시점이 계획의 60% 미만이면 → '절반쯤에서 끊긴다'는 조언</li>
+        <li>밤 비중 15% 이상(올빼미형 제외) → 늦은 시간 경고</li>
+        <li>과목 완주율 60% 미만(세트 3개 이상) / 한 과목이 50% 초과 / 최근 7일 동안 안 한 과목이 있으면 각각 안내해요.</li>
+        <li>최근 7일 중 공부한 날이 4일 미만 → 습관 만들기 / 5일 연속 이상 → 칭찬</li>
+        <li>가장 약한 요일의 평균이 가장 강한 요일의 40% 미만(기간 14일 이상) → 요일 조언</li>
+        <li>복습·떠올리기 팁은 항상 마지막에 나와요.</li>
+      </ul>
+      <h3>꼭 알아 두세요</h3>
+      <ul>
+        <li>진단이 아니라 <b>내 기록에서 보이는 경향</b>이에요. 시험 기간처럼 특별한 때에는 달라질 수 있어요.</li>
+        <li>계산은 모두 이 기기 안에서 이루어지고, 어디로도 전송되지 않아요.</li>
+        <li>아두이노는 30초 미만으로 포기한 세트는 기록하지 않고, 끝내지 않은 채 전원을 끈 세트는 사라져요.</li>
+      </ul>
+    </div>
+  </details>`;
+}
 
 function renderInsights(){
   const range = state.insRange || '30';
   const R = analyzeStudy(range);
   const toggle = `<div class="add-row" style="margin:0 0 12px;">
-    <button class="${range==='30'?'primary':'secondary'}" style="flex:1;" onclick="setInsRange('30')">Last 30 days</button>
-    <button class="${range==='all'?'primary':'secondary'}" style="flex:1;" onclick="setInsRange('all')">All time</button>
+    <button class="${range==='30'?'primary':'secondary'}" style="flex:1;" onclick="setInsRange('30')">최근 30일</button>
+    <button class="${range==='all'?'primary':'secondary'}" style="flex:1;" onclick="setInsRange('all')">전체</button>
   </div>`;
 
   let html = toggle;
   if(R.n === 0){
-    return html + `<div class="card"><div class="empty-state"><div class="emoji">🥝</div>No study records yet. Study with the timer or import your Pomodoro device, and your study style will show up here.</div></div>`;
+    return html + `<div class="card"><div class="empty-state"><div class="emoji">🥝</div>아직 공부 기록이 없어요. 타이머로 공부하거나 뽀모도로 기기에서 기록을 가져오면 나의 공부 스타일이 여기에 나타나요.</div></div>` + rulesCard();
   }
 
-  html += `<div class="card"><h2>Summary</h2>
+  html += `<div class="card"><h2>한눈에 보기</h2>
     <div class="stat-grid" style="margin-top:0;">
-      <div class="ins-stat"><div class="label">Total</div><div class="value">${fmtDuration(R.totalSec)}</div></div>
-      <div class="ins-stat"><div class="label">Days studied</div><div class="value">${R.days}</div></div>
-      <div class="ins-stat"><div class="label">Avg per study day</div><div class="value">${fmtDuration(R.avgPerDay)}</div></div>
-      <div class="ins-stat"><div class="label">Sessions</div><div class="value">${R.n}</div></div>
+      <div class="ins-stat"><div class="label">총 공부 시간</div><div class="value">${fmtDuration(R.totalSec)}</div></div>
+      <div class="ins-stat"><div class="label">공부한 날</div><div class="value">${R.days}일</div></div>
+      <div class="ins-stat"><div class="label">공부한 날 평균</div><div class="value">${fmtDuration(R.avgPerDay)}</div></div>
+      <div class="ins-stat"><div class="label">세션 수</div><div class="value">${R.n}개</div></div>
     </div></div>`;
 
   if(!R.enough){
-    return html + `<div class="card fortune-card"><div class="fortune-label">🌱 Still learning about you</div>
-      <div class="fortune-text" style="font-size:15px;">I need at least 5 sessions on 3 different days to see a pattern. You have ${R.n} session${R.n===1?'':'s'} on ${R.days} day${R.days===1?'':'s'} so far. Keep going!</div></div>`;
+    return html + `<div class="card fortune-card"><div class="fortune-label">🌱 아직 알아가는 중이에요</div>
+      <div class="fortune-text" style="font-size:15px;">패턴을 보려면 3일 이상에 걸친 기록이 5개 이상 필요해요. 지금은 ${R.days}일 동안 ${R.n}개가 있어요. 조금만 더 힘내요!</div></div>` + rulesCard();
   }
 
-  // profile chips
+  // 프로필 칩
   const chips = [];
   if(R.tod.type) chips.push(`${R.tod.type.emoji} ${R.tod.type.name}`);
   if(R.dev.n >= 3 && R.dev.reliableMax){
     const L = R.dev.reliableMax;
-    chips.push(L<20 ? '⚡ Short-burst focuser' : (L<=35 ? '🍅 Classic pomodoro' : '🏔️ Deep-work focuser'));
+    chips.push(L<20 ? '⚡ 짧게 몰입형' : (L<=35 ? '🍅 클래식 뽀모도로형' : '🏔️ 깊게 몰입형'));
   }
-  chips.push(R.cons.last7>=5 ? '📈 Steady' : (R.cons.last7>=3 ? '🌿 Building' : '🌱 Getting started'));
-  html += `<div class="card"><h2>Your study profile</h2><div class="chip-row">${chips.map(c=>`<span class="pill">${c}</span>`).join('')}</div>
-    <div class="muted" style="margin-top:8px;">Based on ${R.n} sessions over ${R.days} study days. Patterns get more reliable after about 2 weeks of data.</div></div>`;
+  chips.push(R.cons.last7>=5 ? '📈 꾸준함' : (R.cons.last7>=3 ? '🌿 습관 만드는 중' : '🌱 시작 단계'));
+  html += `<div class="card"><h2>나의 공부 프로필</h2><div class="chip-row">${chips.map(c=>`<span class="pill">${c}</span>`).join('')}</div>
+    <div class="muted" style="margin-top:8px;">${R.days}일 동안의 기록 ${R.n}개를 바탕으로 했어요. 2주 정도 쌓이면 더 정확해져요.</div></div>`;
 
-  // time of day
+  // 시간대
   const T = R.tod;
   if(T.hasPeak){
     const max = Math.max(...T.hours, 1);
     const inPeak = h => h===T.peakStart || h===(T.peakStart+1)%24;
-    const bars = T.hours.map((m,h)=>`<div class="ins-bar-col" title="${hourText(h)}: ${Math.round(m)} min"><div class="ins-bar ${inPeak(h)?'peak':''}" style="height:${Math.max(m>0?4:0, m/max*100)}%"></div></div>`).join('');
-    html += `<div class="card"><h2>When you focus best</h2>
+    const bars = T.hours.map((m,h)=>`<div class="ins-bar-col" title="${hourText(h)}: ${Math.round(m)}분"><div class="ins-bar ${inPeak(h)?'peak':''}" style="height:${Math.max(m>0?4:0, m/max*100)}%"></div></div>`).join('');
+    html += `<div class="card"><h2>언제 가장 잘 집중해요?</h2>
       <div class="ins-big">${T.type.emoji} ${T.type.name}</div>
-      <div class="muted" style="margin-bottom:10px;">Most of your study happens around <b>${hourText(T.peakStart)}–${hourText(T.peakStart+2)}</b>.</div>
+      <div class="muted" style="margin-bottom:10px;">공부의 대부분이 <b>${hourText(T.peakStart)}~${hourText(T.peakStart+2)}</b> 즈음에 이루어져요.</div>
       <div class="ins-bars">${bars}</div>
-      <div class="ins-axis"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div>
+      <div class="ins-axis"><span>자정</span><span>오전 6시</span><span>정오</span><span>오후 6시</span><span>자정</span></div>
       ${T.bands.map(b=>`<div class="subject-bar-row" style="margin-top:8px;"><div style="width:96px;font-size:12px;font-weight:700;">${b.emoji} ${b.label}</div>
         <div class="subject-bar-track"><div class="subject-bar-fill" style="width:${Math.round(b.share*100)}%;background:var(--green-leaf)"></div></div>
         <div class="subject-bar-time" style="width:40px;">${Math.round(b.share*100)}%</div></div>`).join('')}
-      <div class="muted" style="margin-top:8px;">Uses only sessions with an exact start time (${Math.round(T.exactMin)} min).</div></div>`;
+      <div class="muted" style="margin-top:8px;">시작 시각이 정확한 기록만 사용했어요(총 ${Math.round(T.exactMin)}분).</div></div>`;
   } else {
-    html += `<div class="card"><h2>When you focus best</h2><div class="muted">Not enough sessions with an exact start time yet (need about 2 hours). Sessions from the Pomodoro device only have an exact time if it has a clock module; sessions from the timers on this site always do.</div></div>`;
+    html += `<div class="card"><h2>언제 가장 잘 집중해요?</h2><div class="muted">시작 시각이 정확한 기록이 아직 부족해요(약 2시간 필요). 뽀모도로 기기의 기록은 시계 모듈이 있어야 정확한 시각이 남고, 이 사이트의 타이머로 공부한 기록은 항상 정확해요.</div></div>`;
   }
 
-  // set length
+  // 세트 길이
   const D = R.dev;
   if(D.n >= 3){
-    const rows = D.buckets.filter(b=>b.n>0).map(b=>`<tr><td>${b.label}</td><td>${b.n}</td>
+    const rows = D.buckets.filter(b=>b.n>0).map(b=>`<tr><td>${b.label}</td><td>${b.n}개</td>
       <td><div class="subject-bar-track" style="display:inline-block;width:70px;vertical-align:middle;"><div class="subject-bar-fill" style="width:${Math.round(b.rate*100)}%;background:${b.rate>=0.75?'var(--green-leaf)':'var(--danger)'}"></div></div> ${Math.round(b.rate*100)}%</td>
       <td>${fmtMin(b.avgMin)}</td></tr>`).join('');
-    html += `<div class="card"><h2>How long you can focus</h2>
+    html += `<div class="card"><h2>얼마나 오래 집중할 수 있어요?</h2>
       <div class="stat-grid" style="margin-top:0;">
-        <div class="ins-stat"><div class="label">Sets finished</div><div class="value">${Math.round(D.rate*100)}%</div></div>
-        <div class="ins-stat"><div class="label">Reliable up to</div><div class="value">${D.reliableMax ? D.reliableMax+' min' : '–'}</div></div>
-        <div class="ins-stat"><div class="label">Usually stop at</div><div class="value">${D.cancelled>=2 ? fmtMin(D.medianQuitMin) : '–'}</div></div>
-        <div class="ins-stat"><div class="label">Longest set</div><div class="value">${fmtMin(D.longestMin)}</div></div>
+        <div class="ins-stat"><div class="label">끝까지 한 비율</div><div class="value">${Math.round(D.rate*100)}%</div></div>
+        <div class="ins-stat"><div class="label">믿고 할 수 있는 길이</div><div class="value">${D.reliableMax ? D.reliableMax+'분' : '–'}</div></div>
+        <div class="ins-stat"><div class="label">보통 멈추는 시점</div><div class="value">${D.cancelled>=2 ? fmtMin(D.medianQuitMin) : '–'}</div></div>
+        <div class="ins-stat"><div class="label">가장 길게 한 세트</div><div class="value">${fmtMin(D.longestMin)}</div></div>
       </div>
-      <table class="ins-table"><thead><tr><th>Planned</th><th>Sets</th><th>Finished</th><th>Avg focus</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="muted" style="margin-top:8px;">"Finished" means the timer ran to zero. Ending a set early with a double press counts as cancelled. "Reliable up to" needs at least 3 sets with 75%+ finished.</div></div>`;
+      <table class="ins-table"><thead><tr><th>계획한 시간</th><th>세트</th><th>끝까지 함</th><th>평균 집중</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="muted" style="margin-top:8px;">'끝까지 함'은 타이머가 0이 된 경우예요. 따닥으로 일찍 끝내면 '포기'로 세요. '믿고 할 수 있는 길이'는 세트 3개 이상, 완주율 75% 이상일 때 계산돼요.</div></div>`;
   } else {
-    html += `<div class="card"><h2>How long you can focus</h2><div class="muted">This needs at least 3 sessions from the Pomodoro device (they record the planned length and whether you finished). You have ${D.n}.</div></div>`;
+    html += `<div class="card"><h2>얼마나 오래 집중할 수 있어요?</h2><div class="muted">뽀모도로 기기에서 가져온 기록이 3개 이상 있어야 해요(계획한 시간과 끝까지 했는지가 저장돼요). 지금은 ${D.n}개예요.</div></div>`;
   }
 
-  // subjects
+  // 과목
   if(R.subjects.length){
-    html += `<div class="card"><h2>Subjects</h2>${R.subjects.map(x=>`<div class="subject-bar-row">
+    html += `<div class="card"><h2>과목별</h2>${R.subjects.map(x=>`<div class="subject-bar-row">
       <div class="subject-swatch" style="background:${x.color}"></div>
       <div style="flex:1;font-size:13px;font-weight:700;">${escapeHtml(x.name)}</div>
       <div class="subject-bar-track"><div class="subject-bar-fill" style="width:${Math.round(x.share*100)}%;background:${x.color}"></div></div>
       <div class="subject-bar-time">${fmtDuration(x.sec)}${x.n>=3 ? ' · '+Math.round(x.rate*100)+'%' : ''}</div></div>`).join('')}
-      <div class="muted" style="margin-top:6px;">The % after the time is how many of that subject's sets you finished (shown once there are 3+).</div></div>`;
+      <div class="muted" style="margin-top:6px;">시간 옆의 %는 그 과목 세트를 끝까지 한 비율이에요(세트가 3개 이상일 때 표시).</div></div>`;
   }
 
-  // consistency
+  // 꾸준함
   const C = R.cons;
-  html += `<div class="card"><h2>Consistency</h2>
+  html += `<div class="card"><h2>꾸준함</h2>
     <div class="dots">${C.dots.map(d=>`<div class="dot14 ${d.has?'on':''}" title="${d.date}"></div>`).join('')}</div>
-    <div class="muted" style="margin:6px 0 10px;">Last 14 days · ${C.last14} studied · current streak ${C.streak} day${C.streak===1?'':'s'}</div>
-    ${C.spanDays>=14 ? `<div class="muted">Strongest day: <b>${WD_NAMES[C.bestWd]}</b> (${fmtDuration(C.wdAvg[C.bestWd])} avg) · Weakest: <b>${WD_NAMES[C.worstWd]}</b> (${fmtDuration(C.wdAvg[C.worstWd])} avg)</div>` : ''}</div>`;
+    <div class="muted" style="margin:6px 0 10px;">최근 14일 중 ${C.last14}일 공부 · 연속 ${C.streak}일</div>
+    ${C.spanDays>=14 ? `<div class="muted">가장 많이 한 요일: <b>${WD_NAMES[C.bestWd]}</b>(평균 ${fmtDuration(C.wdAvg[C.bestWd])}) · 가장 적게 한 요일: <b>${WD_NAMES[C.worstWd]}</b>(평균 ${fmtDuration(C.wdAvg[C.worstWd])})</div>` : ''}</div>`;
 
-  // plan + tips
+  // 계획 + 조언
   const P = R.plan;
-  html += `<div class="card fortune-card"><div class="fortune-label">🥝 Suggested plan for next week</div>
+  html += `<div class="card fortune-card"><div class="fortune-label">🥝 다음 주 추천 계획</div>
     <div class="fortune-text" style="font-size:15px;">
-      • Set length: <b>${P.len} min</b> focus + <b>${P.brk} min</b> break <span class="muted">(${P.why})</span><br>
-      ${P.slot ? `• Best window: <b>${P.slot}</b> — your hardest subject goes here<br>` : ''}
-      ${P.first ? `• Start the window with: <b>${escapeHtml(P.first)}</b><br>` : ''}
-      • Daily minimum: one set, every day
+      • 세트 길이: 집중 <b>${P.len}분</b> + 휴식 <b>${P.brk}분</b> <span class="muted">(${P.why})</span><br>
+      ${P.slot ? `• 가장 좋은 시간대: <b>${P.slot}</b> — 가장 어려운 과목을 여기에 넣어요<br>` : ''}
+      ${P.first ? `• 이 시간대의 첫 과목: <b>${escapeHtml(P.first)}</b><br>` : ''}
+      • 하루 최소 목표: 매일 한 세트
     </div></div>`;
-  html += `<div class="card"><h2>What to try</h2>${R.tips.map(t=>`<div class="tip"><div class="tip-icon">${t.icon}</div><div><div class="tip-title">${escapeHtml(t.title)}</div><div class="muted" style="font-size:13px;line-height:1.5;">${escapeHtml(t.text)}</div></div></div>`).join('')}</div>`;
-  html += `<div class="muted" style="text-align:center;padding:0 8px 8px;">These are simple patterns from your own records, not a diagnosis. Everything is calculated on this device; nothing is uploaded.</div>`;
+  html += `<div class="card"><h2>이렇게 해 보세요</h2>${R.tips.map(t=>`<div class="tip"><div class="tip-icon">${t.icon}</div><div><div class="tip-title">${escapeHtml(t.title)}</div><div class="muted" style="font-size:13px;line-height:1.5;">${escapeHtml(t.text)}</div></div></div>`).join('')}</div>`;
+  html += rulesCard();
+  html += `<div class="muted" style="text-align:center;padding:0 8px 8px;">내 기록에서 보이는 간단한 경향일 뿐, 진단이 아니에요. 모든 계산은 이 기기 안에서 이루어지고 어디로도 전송되지 않아요.</div>`;
   return html;
 }
 function setInsRange(r){ state.insRange = r; render(); }
 
 /* ================= WEEKLY CALENDAR (inspo style) ================= */
 const DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
-const DAY_LABELS = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const DAY_LABELS = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
 function currentWeekKey(){ return weekKey(state.trackDate || today()); }
 function ensureWeekData(wk){
   if(!DATA.weekly[wk]){
@@ -1485,17 +1583,17 @@ function renderWeekly(){
   <div class="card wk-header-card">
     <div class="wk-header-row">
       <div class="wk-title-block">
-        <span class="wk-script">Weekly</span><span class="wk-caps">CALENDAR</span>
+        <span class="wk-script">주간</span><span class="wk-caps">캘린더</span>
       </div>
       <div class="wk-meta">
-        <div class="wk-meta-row"><label>date</label><input type="text" value="${escapeHtml(wdata.date||'')}" oninput="updateWeeklyMeta('${wk}','date',this.value)"></div>
-        <div class="wk-meta-row"><label>month</label><input type="text" value="${escapeHtml(wdata.month||'')}" oninput="updateWeeklyMeta('${wk}','month',this.value)"></div>
+        <div class="wk-meta-row"><label>날짜</label><input type="text" value="${escapeHtml(wdata.date||'')}" oninput="updateWeeklyMeta('${wk}','date',this.value)"></div>
+        <div class="wk-meta-row"><label>월</label><input type="text" value="${escapeHtml(wdata.month||'')}" oninput="updateWeeklyMeta('${wk}','month',this.value)"></div>
       </div>
     </div>
   </div>
   <div class="month-nav">
-    <button class="secondary" onclick="shiftWeekly(-1)">‹ Prev week</button>
-    <button class="secondary" onclick="shiftWeekly(1)">Next week ›</button>
+    <button class="secondary" onclick="shiftWeekly(-1)">‹ 지난주</button>
+    <button class="secondary" onclick="shiftWeekly(1)">다음주 ›</button>
   </div>
   <div class="card" style="padding:0;overflow-x:auto;">
     <div class="wk-grid">${cols}</div>
@@ -1554,8 +1652,8 @@ function renderTrack(){
     <button onclick="shiftTrackDate(1)">›</button>
   </div>
   <div class="card">
-    <div class="row"><h2>Daily timetable</h2><div class="pill">${fmtDuration(dayTotal)}</div></div>
-    <div class="muted" style="margin-bottom:8px;">Colors in automatically, to the exact minute, as you run a timer</div>
+    <div class="row"><h2>하루 시간표</h2><div class="pill">${fmtDuration(dayTotal)}</div></div>
+    <div class="muted" style="margin-bottom:8px;">타이머를 켜면 1분 단위로 자동으로 색이 채워져요</div>
     <div class="timetable">${rows.join('')}</div>
     <div class="legend">${legend}</div>
   </div>`;
@@ -1568,7 +1666,7 @@ function renderCalendar(){
   const first = new Date(y,m,1);
   const startDow = first.getDay();
   const daysInMonth = new Date(y,m+1,0).getDate();
-  const monthName = first.toLocaleDateString(undefined,{month:'long', year:'numeric'});
+  const monthName = first.toLocaleDateString('ko-KR',{year:'numeric', month:'long'});
   let cells = '';
   for(let i=0;i<startDow;i++) cells += `<div class="cal-cell empty"></div>`;
   for(let day=1; day<=daysInMonth; day++){
@@ -1581,25 +1679,25 @@ function renderCalendar(){
       bg = `rgba(111,169,94,${0.15+intensity*0.65})`;
     }
     cells += `<div class="cal-cell ${isToday?'today':''}" style="background:${bg};" onclick="viewCalDay('${dateStr}')">
-      <div>${day}</div>${secs>0?`<div class="mins">${fmtDuration(secs)}</div>`:''}
+      <div>${day}</div>${secs>0?`<div class="mins">${fmtTiny(secs)}</div>`:''}
     </div>`;
   }
-  const dow = ['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  const dow = ['일','월','화','수','목','금','토'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
 
   let monthTotal = 0;
   for(let day=1; day<=daysInMonth; day++){ monthTotal += totalSecondsOnDate(fmtDate(new Date(y,m,day))); }
 
   return `
   <div class="month-nav">
-    <button class="secondary" onclick="shiftMonth(-1)">‹ Prev</button>
+    <button class="secondary" onclick="shiftMonth(-1)">‹ 이전</button>
     <h2>${monthName}</h2>
-    <button class="secondary" onclick="shiftMonth(1)">Next ›</button>
+    <button class="secondary" onclick="shiftMonth(1)">다음 ›</button>
   </div>
   <div class="card">
     <div class="cal-grid">${dow}${cells}</div>
   </div>
   <div class="card row">
-    <div class="muted">Month total</div>
+    <div class="muted">이달 합계</div>
     <div class="pill">${fmtDuration(monthTotal)}</div>
   </div>
   <div class="card" id="dayDetailCard" style="display:none;"></div>
@@ -1622,7 +1720,7 @@ function viewCalDay(dateStr){
       <div style="flex:1;font-size:13px;font-weight:700;">${s.name}</div>
       <div class="subject-bar-time">${fmtHMS(sec)}</div>
     </div>`;
-  }).join('') || `<div class="muted">No study logged this day.</div>`;
+  }).join('') || `<div class="muted">이날은 공부 기록이 없어요.</div>`;
   el.style.display='block';
   el.innerHTML = `<h2>${niceDate(dateStr)} — ${fmtDuration(secs)}</h2>${rows}`;
 }
@@ -1632,7 +1730,7 @@ function renderTimer(){
   const subjOptions = DATA.subjects.map(s=>`<option value="${s.id}" ${state.timer.subjectId===s.id?'selected':''}>${s.name}</option>`).join('');
   return `
   <div class="card" style="text-align:center;">
-    <div class="timer-mode">${state.timer.mode==='work'?'Focus time':'Break time'}</div>
+    <div class="timer-mode">${state.timer.mode==='work'?'집중 시간':'휴식 시간'}</div>
     ${kiwiTimerBlock('pomodoroKiwiBubble', 100)}
     <div class="timer-ring-wrap">
       <div class="timer-display" id="timerDisplay">25:00</div>
@@ -1641,18 +1739,18 @@ function renderTimer(){
       <select id="timerSubject" onchange="state.timer.subjectId=this.value">${subjOptions}</select>
     </div>
     <div class="timer-controls">
-      <button class="primary" id="timerToggleBtn" onclick="toggleTimer()">Start</button>
-      <button class="secondary" onclick="resetTimer()">Reset</button>
+      <button class="primary" id="timerToggleBtn" onclick="toggleTimer()">시작</button>
+      <button class="secondary" onclick="resetTimer()">초기화</button>
     </div>
   </div>
   <div class="card">
-    <h2>Timer length</h2>
+    <h2>타이머 길이</h2>
     <div class="row" style="margin-bottom:10px;">
-      <span class="muted">Focus (min)</span>
+      <span class="muted">집중 (분)</span>
       <input type="number" style="width:70px;" value="${DATA.pomo.work}" min="1" onchange="updatePomoLen('work',this.value)">
     </div>
     <div class="row">
-      <span class="muted">Break (min)</span>
+      <span class="muted">휴식 (분)</span>
       <input type="number" style="width:70px;" value="${DATA.pomo.brk}" min="1" onchange="updatePomoLen('brk',this.value)">
     </div>
   </div>
@@ -1671,9 +1769,9 @@ function pomodoroBubbleText(){
   const m = Math.floor(s/60), sec = s%60;
   const left = String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
   if(state.timer.mode==='work'){
-    return state.timer.running ? `Focusing hard! ${left} left` : `Ready when you are — ${left}`;
+    return state.timer.running ? `집중하는 중이에요! ${left} 남았어요` : `준비되면 시작해요 — ${left}`;
   }
-  return state.timer.running ? `Take a breather! ${left} left` : `Break time — ${left}`;
+  return state.timer.running ? `잠깐 쉬어 가요! ${left} 남았어요` : `휴식 시간 — ${left}`;
 }
 function updateTimerDisplay(){
   const el = document.getElementById('timerDisplay');
@@ -1682,7 +1780,7 @@ function updateTimerDisplay(){
   const m = Math.floor(s/60), sec = s%60;
   el.textContent = String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
   const btn = document.getElementById('timerToggleBtn');
-  if(btn) btn.textContent = state.timer.running ? 'Pause' : 'Start';
+  if(btn) btn.textContent = state.timer.running ? '일시정지' : '시작';
   const bubble = document.getElementById('pomodoroKiwiBubble');
   if(bubble) bubble.textContent = pomodoroBubbleText();
 }
@@ -1772,7 +1870,7 @@ function renderSubjectList(){
       <div class="subject-swatch" style="background:${s.color}"></div>
       <span>${s.name}</span>
       <button class="todo-del" onclick="deleteSubject('${s.id}')">✕</button>
-    </div>`).join('') || `<div class="empty-state">No subjects yet.</div>`;
+    </div>`).join('') || `<div class="empty-state">아직 과목이 없어요.</div>`;
 }
 function addSubject(){
   const inp = document.getElementById('newSubjectName');
@@ -1808,7 +1906,7 @@ function importDataFile(inputEl){
       if(!parsed || !Array.isArray(parsed.subjects) || !Array.isArray(parsed.sessions)){
         throw new Error('not a valid backup file');
       }
-      if(!confirm('This will replace all current data on this device with the backup. Continue?')) { inputEl.value=''; return; }
+      if(!confirm('이 기기의 현재 데이터가 모두 백업 파일의 내용으로 바뀌어요. 계속할까요?')) { inputEl.value=''; return; }
       DATA = parsed;
       if(!DATA.sessions) DATA.sessions = [];
       if(!DATA.todos) DATA.todos = {};
@@ -1816,10 +1914,10 @@ function importDataFile(inputEl){
       if(!DATA.pomo) DATA.pomo = {work:25, brk:5};
       save();
       inputEl.value = '';
-      alert('Backup restored!');
+      alert('백업을 불러왔어요!');
       closeSubjectModal();
     }catch(err){
-      alert("Couldn't read that file — make sure it's a Kiwi Study backup (.json).");
+      alert('파일을 읽을 수 없어요. 키위 스터디 백업 파일(.json)인지 확인해 주세요.');
       inputEl.value = '';
     }
   };
