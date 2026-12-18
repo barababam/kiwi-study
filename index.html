@@ -832,7 +832,20 @@ function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;'
 // on the Home tab: the page connects, sets the device clock, downloads ALL saved
 // sessions in one go, files them under the chosen subject, then clears the device.
 const BLE_SERVICE = 0xFFE0, BLE_CHAR = 0xFFE1;   // HM-10 / AT-09 / BT05 style BLE UART
-const dev = { dev:null, ch:null, buf:'', timer:null, ctx:null };
+const dev = { dev:null, ch:null, buf:'', timer:null, ctx:null, port:null, reader:null, writer:null };
+
+// Arduino subject numbers 0-7  ->  subject names on this site (created automatically if missing)
+const DEVICE_SUBJECTS = ['국어','영어','수학','과학','사회','한국사','수행평가','보고서'];
+function subjectIdForDevice(idx){
+  if(!(idx >= 0 && idx < DEVICE_SUBJECTS.length)) return devSubjectId();   // old format: use the dropdown
+  const name = DEVICE_SUBJECTS[idx];
+  let s = DATA.subjects.find(x=>x.name.trim()===name);
+  if(!s){
+    s = {id:'sub'+Date.now()+idx, name, color:DEFAULT_COLORS[(idx*3)%DEFAULT_COLORS.length]};
+    DATA.subjects.push(s);
+  }
+  return s.id;
+}
 
 function newImportCtx(){ return { added:0, dup:0, unknown:[] }; }
 function setDevStatus(msg){
@@ -851,13 +864,20 @@ function renderDeviceCard(){
   return `
   <div class="card">
     <h2>Pomodoro device</h2>
-    <div class="muted" style="margin-bottom:10px;">After studying, connect to import every session saved on the device at once.</div>
-    <select id="devSubject" onchange="state.devSubjectId=this.value" ${DATA.subjects.length?'':'disabled'}>
-      ${opts || '<option>Add a subject first</option>'}
-    </select>
-    <div class="add-row">
-      <button class="primary" style="flex:1;" onclick="bleConnect()" ${DATA.subjects.length?'':'disabled'}>🔗 Connect &amp; import</button>
+    <div class="muted" style="margin-bottom:10px;">At the end of the day, plug the Arduino into this computer with the USB cable and press the button. Every saved session is added under its subject (국어, 영어, 수학, 과학, 사회, 한국사, 수행평가, 보고서).</div>
+    <div class="add-row" style="margin-top:0;">
+      <button class="primary" style="flex:1;" onclick="serialConnect()">🔌 USB: import from Arduino</button>
     </div>
+    <details class="dev-details">
+      <summary class="muted">Bluetooth module (optional)</summary>
+      <div class="muted" style="margin:8px 0 6px;">Fallback subject for old-format records:</div>
+      <select id="devSubject" onchange="state.devSubjectId=this.value" ${DATA.subjects.length?'':'disabled'}>
+        ${opts || '<option>Add a subject first</option>'}
+      </select>
+      <div class="add-row">
+        <button class="secondary" style="flex:1;" onclick="bleConnect()" ${DATA.subjects.length?'':'disabled'}>🔗 Bluetooth connect &amp; import</button>
+      </div>
+    </details>
     <div class="muted" id="devStatus" style="margin-top:8px;">${escapeHtml(state.devMsg || 'Not connected')}</div>
     <details class="dev-details">
       <summary class="muted">Can't use Bluetooth? Paste the device output instead</summary>
@@ -936,15 +956,16 @@ function devHandleLine(line){
   if(k >= 0){
     const p = line.slice(k).split(',');
     const o = p[0]==='LOG' ? 2 : 1;
-    devAddRecord(p[o], p[o+1], parseInt(p[o+3],10), p[o+5]);
+    devAddRecord(p[o], p[o+1], parseInt(p[o+3],10), p[o+5], p[o+6]);
     return;
   }
-  if(line === 'END') devFinish(true);
+  if(line === 'END') devFinish(dev.port ? 'serial' : true);
 }
 
-function devAddRecord(a, b, sec, uid){
+function devAddRecord(a, b, sec, uid, subj){
   const c = dev.ctx;
-  const sid = devSubjectId();
+  const subjNum = (subj===undefined || subj==='') ? -1 : parseInt(subj,10);
+  const sid = subjectIdForDevice(subjNum);
   if(!c || !sid || !sec || sec<=0) return;
   const id = 'dev'+(uid || (a+'_'+b))+'_'+sec;
   if(DATA.sessions.some(s=>s.id===id)){ c.dup++; return; }
@@ -996,11 +1017,74 @@ async function devFinish(viaBle){
         + (c.unknown.length ? `, ${c.unknown.length} without a known time (placed approximately)` : '')
       : 'Nothing new on the device.'
   );
-  if(viaBle){
+  if(viaBle === 'serial'){
+    try{ await serialSend('CLEAR'); await new Promise(r=>setTimeout(r,300)); }catch(e){}   // free the device memory
+    await serialClose();
+  } else if(viaBle){
     try{ await bleSend('CLEAR'); }catch(e){}       // free the device memory
     try{ dev.dev.gatt.disconnect(); }catch(e){}
   }
   render();
+}
+
+
+/* ---- USB (Web Serial): Chrome / Edge on a computer ---- */
+async function serialSend(text){
+  await dev.writer.write(new TextEncoder().encode(text+'\n'));
+}
+async function serialClose(){
+  try{ if(dev.reader) await dev.reader.cancel(); }catch(e){}
+  try{ if(dev.writer) dev.writer.releaseLock(); }catch(e){}
+  try{ if(dev.port) await dev.port.close(); }catch(e){}
+  dev.port = dev.reader = dev.writer = null;
+}
+async function serialConnect(){
+  if(!('serial' in navigator)){
+    setDevStatus('USB needs Chrome or Edge on a computer (not Safari/Firefox/phone). Or paste the device output below.');
+    return;
+  }
+  try{
+    setDevStatus('Choose the Arduino port…');
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate:115200 });
+    dev.port = port; dev.buf = '';
+    dev.writer = port.writable.getWriter();
+    dev.ctx = newImportCtx();
+    setDevStatus('Waiting for the Arduino to restart…');
+    // Opening the port restarts an Arduino Uno. Read in the background, then ask for the data.
+    dev.timer = setTimeout(()=>{
+      if(!dev.ctx) return;
+      dev.ctx = null;
+      setDevStatus('No response from the Arduino. Check the cable, close the Arduino IDE serial monitor, and try again.');
+      serialClose();
+    }, 20000);
+    (async()=>{
+      const dec = new TextDecoder();
+      dev.reader = port.readable.getReader();
+      try{
+        while(true){
+          const {value, done} = await dev.reader.read();
+          if(done) break;
+          dev.buf += dec.decode(value, {stream:true});
+          let i;
+          while((i = dev.buf.indexOf('\n')) >= 0){
+            const line = dev.buf.slice(0,i).trim();
+            dev.buf = dev.buf.slice(i+1);
+            if(line) devHandleLine(line);
+          }
+        }
+      }catch(e){}
+    })();
+    await new Promise(r=>setTimeout(r,2500));        // bootloader + start-up
+    if(!dev.ctx) return;
+    setDevStatus('Importing sessions…');
+    await serialSend(bleTimeCommand());              // sets the optional clock module, harmless otherwise
+    await serialSend('D');                           // ask for every saved session
+  }catch(e){
+    dev.ctx = null; clearTimeout(dev.timer);
+    await serialClose();
+    setDevStatus('Failed: '+(e && e.message ? e.message : e));
+  }
 }
 
 function pasteImport(){
