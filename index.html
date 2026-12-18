@@ -38,7 +38,7 @@
     overscroll-behavior:none;
   }
   h1,h2,h3,.display{
-    font-family:'Baloo 2','Jua',sans-serif;
+    font-family:'Jua','Baloo 2',sans-serif;
     color:var(--green-deep);
     margin:0;
   }
@@ -133,7 +133,9 @@
     content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
     border-width:8px 8px 0 8px;border-style:solid;border-color:#fff transparent transparent transparent;
   }
-  #kiwi-total{font-size:28px;font-family:'Baloo 2','Jua',sans-serif;color:var(--accent-yellow);}
+  h1,h2,h3,#kiwi-total,.timer-display,.wk-script,.wk-caps,.fortune-text,.ins-big{font-weight:400 !important;}
+  header.topbar h1{font-weight:400;}
+  #kiwi-total{font-size:28px;font-family:'Jua','Baloo 2',sans-serif;color:var(--accent-yellow);}
   .kiwi-svg-wrap{width:170px;margin:6px auto 0;}
   .kiwi-svg{display:block;width:100%;height:auto;overflow:visible;}
   /* 몸은 위아래로 살짝 움직이고 발은 땅에 그대로 있어요. 눈은 제자리에서 위아래로 납작해지며 감겨요 */
@@ -153,10 +155,10 @@
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
   .fortune-card{background:linear-gradient(135deg, #FFF9EC 0%, var(--green-soft) 100%);border:1px solid #EFE4C2;}
   .fortune-label{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--green-deep);text-transform:uppercase;margin-bottom:6px;}
-  .fortune-text{font-family:'Baloo 2','Jua',sans-serif;font-size:16px;color:var(--ink);line-height:1.4;}
+  .fortune-text{font-family:'Jua','Baloo 2',sans-serif;font-size:16px;color:var(--ink);line-height:1.4;}
   .stat-box{background:rgba(255,255,255,0.14);border-radius:14px;padding:10px;text-align:left;}
   .stat-box .label{font-size:11px;opacity:.85;}
-  .stat-box .value{font-size:17px;font-weight:800;font-family:'Baloo 2','Jua',sans-serif;}
+  .stat-box .value{font-size:19px;font-weight:400;font-family:'Jua','Baloo 2',sans-serif;}
 
   .subject-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
   .subject-swatch{width:12px;height:12px;border-radius:4px;flex-shrink:0;}
@@ -206,7 +208,7 @@
 
   /* ---------- Pomodoro ---------- */
   .timer-ring-wrap{display:flex;justify-content:center;margin:14px 0 6px;}
-  .timer-display{font-family:'Baloo 2','Jua',sans-serif;font-size:44px;color:var(--green-deep);text-align:center;font-variant-numeric:tabular-nums;}
+  .timer-display{font-family:'Jua','Baloo 2',sans-serif;font-size:44px;color:var(--green-deep);text-align:center;font-variant-numeric:tabular-nums;}
   .timer-mode{text-align:center;font-weight:800;color:var(--green-leaf);font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
   .timer-controls{display:flex;gap:10px;justify-content:center;margin-top:14px;}
   .timer-controls button{flex:1;max-width:130px;}
@@ -215,8 +217,8 @@
   .wk-header-card{padding:18px 16px;}
   .wk-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;}
   .wk-title-block{text-align:left;}
-  .wk-script{font-family:'Baloo 2','Jua',sans-serif;font-size:28px;color:var(--green-deep);font-weight:600;}
-  .wk-caps{font-family:'Baloo 2','Jua',sans-serif;font-size:24px;letter-spacing:2px;color:var(--ink);font-weight:800;margin-left:6px;}
+  .wk-script{font-family:'Jua','Baloo 2',sans-serif;font-size:28px;color:var(--green-deep);font-weight:600;}
+  .wk-caps{font-family:'Jua','Baloo 2',sans-serif;font-size:24px;letter-spacing:2px;color:var(--ink);font-weight:800;margin-left:6px;}
   .wk-meta{text-align:right;font-size:12px;color:var(--ink-soft);}
   .wk-meta-row{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-bottom:4px;}
   .wk-meta-row label{font-weight:700;min-width:38px;text-align:right;}
@@ -246,8 +248,8 @@
   /* ---------- Insights ---------- */
   .ins-stat{background:var(--green-soft);border-radius:14px;padding:10px;}
   .ins-stat .label{font-size:11px;color:var(--ink-soft);font-weight:700;}
-  .ins-stat .value{font-size:18px;font-weight:800;font-family:'Baloo 2','Jua',sans-serif;color:var(--green-deep);}
-  .ins-big{font-family:'Baloo 2','Jua',sans-serif;font-size:24px;color:var(--green-deep);margin-bottom:2px;}
+  .ins-stat .value{font-size:19px;font-weight:400;font-family:'Jua','Baloo 2',sans-serif;color:var(--green-deep);}
+  .ins-big{font-family:'Jua','Baloo 2',sans-serif;font-size:24px;color:var(--green-deep);margin-bottom:2px;}
   .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
   .ins-bars{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--green-soft);}
   .ins-bar-col{flex:1;height:100%;display:flex;align-items:flex-end;}
