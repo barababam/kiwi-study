@@ -230,6 +230,14 @@
   }
   .wk-textarea:focus{outline:none;background:var(--green-soft);}
 
+  /* ---------- Device sync ---------- */
+  .dev-paste{
+    width:100%;border:2px solid var(--green-soft);border-radius:10px;padding:8px;font-size:12px;
+    font-family:'Nunito',sans-serif;color:var(--ink);resize:vertical;
+  }
+  .dev-paste:focus{outline:none;border-color:var(--green-leaf);}
+  details.dev-details summary{cursor:pointer;margin-top:12px;}
+
   /* ---------- Modal ---------- */
   .modal-overlay{
     position:fixed;inset:0;background:rgba(20,30,20,0.45);display:none;
@@ -334,7 +342,10 @@ if(!DATA.sessions) DATA.sessions = [];
 function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); }
 
 /* ================= DATE HELPERS ================= */
-function fmtDate(d){ return d.toISOString().slice(0,10); }
+// Local calendar date (NOT toISOString, which is UTC and shifts the day in Korea before 9 AM)
+function fmtDate(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 function today(){ return fmtDate(new Date()); }
 function addDays(dateStr, n){
   let d = new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+n); return fmtDate(d);
@@ -380,6 +391,8 @@ let state = {
   calYear: new Date().getFullYear(),
   activeSlot: null,
   weeklyKey: null,
+  devSubjectId: null,   // subject that imported device sessions are filed under
+  devMsg: '',           // last status message of the device card
   timer: { mode:'work', secondsLeft: DATA.pomo.work*60, running:false, subjectId: DATA.subjects[0]?DATA.subjects[0].id:null, interval:null, segmentStart:null },
   stopwatch: { seconds:0, running:false, subjectId: DATA.subjects[0]?DATA.subjects[0].id:null, interval:null, segmentStart:null }
 };
@@ -666,6 +679,8 @@ function renderHome(){
 
   ${renderStopwatchCard()}
 
+  ${renderDeviceCard()}
+
   <div class="card">
     <div class="row"><h2>Today by subject</h2><button class="secondary" onclick="openSubjectModal()">+ Subject</button></div>
     ${subjectRows}
@@ -811,6 +826,193 @@ function deleteTodo(id){
   save(); render();
 }
 function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ================= POMODORO DEVICE (Bluetooth BLE import) ================= */
+// The Arduino stores finished sessions in its memory. After studying, press the button
+// on the Home tab: the page connects, sets the device clock, downloads ALL saved
+// sessions in one go, files them under the chosen subject, then clears the device.
+const BLE_SERVICE = 0xFFE0, BLE_CHAR = 0xFFE1;   // HM-10 / AT-09 / BT05 style BLE UART
+const dev = { dev:null, ch:null, buf:'', timer:null, ctx:null };
+
+function newImportCtx(){ return { added:0, dup:0, unknown:[] }; }
+function setDevStatus(msg){
+  state.devMsg = msg;
+  const el = document.getElementById('devStatus');
+  if(el) el.textContent = msg;
+}
+function devSubjectId(){
+  if(state.devSubjectId && subjectById(state.devSubjectId)) return state.devSubjectId;
+  return DATA.subjects[0] ? DATA.subjects[0].id : null;
+}
+
+function renderDeviceCard(){
+  const sid = devSubjectId();
+  const opts = DATA.subjects.map(s=>`<option value="${s.id}" ${sid===s.id?'selected':''}>${escapeHtml(s.name)}</option>`).join('');
+  return `
+  <div class="card">
+    <h2>Pomodoro device</h2>
+    <div class="muted" style="margin-bottom:10px;">After studying, connect to import every session saved on the device at once.</div>
+    <select id="devSubject" onchange="state.devSubjectId=this.value" ${DATA.subjects.length?'':'disabled'}>
+      ${opts || '<option>Add a subject first</option>'}
+    </select>
+    <div class="add-row">
+      <button class="primary" style="flex:1;" onclick="bleConnect()" ${DATA.subjects.length?'':'disabled'}>🔗 Connect &amp; import</button>
+    </div>
+    <div class="muted" id="devStatus" style="margin-top:8px;">${escapeHtml(state.devMsg || 'Not connected')}</div>
+    <details class="dev-details">
+      <summary class="muted">Can't use Bluetooth? Paste the device output instead</summary>
+      <textarea class="dev-paste" id="devPaste" rows="4" placeholder="LOG,1,2026-12-18,14:30:00,25,1500,1,3.1792251000"></textarea>
+      <button class="secondary" style="width:100%;margin-top:6px;" onclick="pasteImport()">Import pasted text</button>
+    </details>
+  </div>`;
+}
+
+function bleTimeCommand(){
+  const n = new Date();
+  return `T${n.getFullYear()},${n.getMonth()+1},${n.getDate()},${n.getHours()},${n.getMinutes()},${n.getSeconds()}`;
+}
+
+async function bleSend(text){                      // BLE writes are limited to 20 bytes each
+  const data = new TextEncoder().encode(text+'\n');
+  for(let i=0;i<data.length;i+=20){
+    const chunk = data.slice(i,i+20);
+    if(dev.ch.writeValueWithoutResponse) await dev.ch.writeValueWithoutResponse(chunk);
+    else await dev.ch.writeValue(chunk);
+    await new Promise(r=>setTimeout(r,60));
+  }
+}
+
+async function bleConnect(){
+  const sel = document.getElementById('devSubject');
+  if(sel && sel.value) state.devSubjectId = sel.value;
+  if(!DATA.subjects.length){ setDevStatus('Add a subject first (⚙ top right).'); return; }
+  if(!navigator.bluetooth){
+    setDevStatus('This browser has no Web Bluetooth. Use Chrome on Android/PC (iPhone: the Bluefy app), or paste the output below.');
+    return;
+  }
+  try{
+    setDevStatus('Choose your device…');
+    const d = await navigator.bluetooth.requestDevice({ acceptAllDevices:true, optionalServices:[BLE_SERVICE] });
+    setDevStatus('Connecting…');
+    const server = await d.gatt.connect();
+    const svc = await server.getPrimaryService(BLE_SERVICE);
+    const ch = await svc.getCharacteristic(BLE_CHAR);
+    await ch.startNotifications();
+    ch.addEventListener('characteristicvaluechanged', bleOnData);
+    d.addEventListener('gattserverdisconnected', ()=>{
+      if(dev.ctx){ dev.ctx = null; clearTimeout(dev.timer); setDevStatus('Disconnected before the import finished. Try again.'); }
+    });
+    dev.dev = d; dev.ch = ch; dev.buf = '';
+    dev.ctx = newImportCtx();
+    setDevStatus('Importing sessions…');
+    dev.timer = setTimeout(()=>{
+      if(!dev.ctx) return;
+      dev.ctx = null;
+      setDevStatus('No response from the device. Is it powered on and running?');
+      try{ d.gatt.disconnect(); }catch(e){}
+    }, 20000);
+    await bleSend(bleTimeCommand());               // sync the device clock from this phone/PC
+    await bleSend('D');                            // ask for every saved session
+  }catch(e){
+    dev.ctx = null; clearTimeout(dev.timer);
+    setDevStatus('Failed: '+(e && e.message ? e.message : e));
+  }
+}
+
+function bleOnData(ev){                            // lines may arrive split across packets
+  dev.buf += new TextDecoder().decode(ev.target.value);
+  let i;
+  while((i = dev.buf.indexOf('\n')) >= 0){
+    const line = dev.buf.slice(0,i).trim();
+    dev.buf = dev.buf.slice(i+1);
+    if(line) devHandleLine(line);
+  }
+}
+
+// LOG,idx,date,time,planned,sec,done,uid   or   NEW,date,time,planned,sec,done,uid
+// date,time = "2026-12-18","14:30:00"  |  "R","<seconds ago>"  |  "?","?"
+function devHandleLine(line){
+  const k = line.search(/(LOG|NEW),/);
+  if(k >= 0){
+    const p = line.slice(k).split(',');
+    const o = p[0]==='LOG' ? 2 : 1;
+    devAddRecord(p[o], p[o+1], parseInt(p[o+3],10), p[o+5]);
+    return;
+  }
+  if(line === 'END') devFinish(true);
+}
+
+function devAddRecord(a, b, sec, uid){
+  const c = dev.ctx;
+  const sid = devSubjectId();
+  if(!c || !sid || !sec || sec<=0) return;
+  const id = 'dev'+(uid || (a+'_'+b))+'_'+sec;
+  if(DATA.sessions.some(s=>s.id===id)){ c.dup++; return; }
+  let start;
+  if(a === 'R'){
+    start = new Date(Date.now() - (parseInt(b,10)||0)*1000);   // device clock unknown: "started N seconds ago"
+  } else if(/^\d{4}-\d{2}-\d{2}$/.test(a||'') && /^\d{2}:\d{2}:\d{2}$/.test(b||'')){
+    const [y,mo,d] = a.split('-').map(Number), [h,mi,s] = b.split(':').map(Number);
+    start = new Date(y, mo-1, d, h, mi, s);
+  } else {
+    c.unknown.push({id, sec, sid});                // time lost (battery was removed after the session)
+    return;
+  }
+  pushDeviceSession(id, sid, start, sec);
+  c.added++;
+}
+
+// Adds a session; if it runs past midnight it is split across two days.
+function pushDeviceSession(id, sid, start, sec){
+  let startMin = start.getHours()*60 + start.getMinutes() + start.getSeconds()/60;
+  let date = fmtDate(start), remain = sec, part = 0;
+  while(remain > 0){
+    const room = Math.max(1, Math.round((1440 - startMin)*60));
+    const chunk = Math.min(remain, room);
+    DATA.sessions.push({ id: part ? id+'_'+part : id, subjectId:sid, date, startMin, durSec:chunk });
+    remain -= chunk;
+    if(remain > 0){ date = addDays(date,1); startMin = 0; part++; }
+  }
+}
+
+async function devFinish(viaBle){
+  clearTimeout(dev.timer);
+  const c = dev.ctx; dev.ctx = null;
+  if(!c) return;
+  // Sessions with no usable time: stack them backwards from now so the minutes still count
+  let end = Date.now();
+  for(let i=c.unknown.length-1; i>=0; i--){
+    const u = c.unknown[i];
+    const start = new Date(end - u.sec*1000);
+    pushDeviceSession(u.id, u.sid, start, u.sec);
+    end = start.getTime() - 60000;
+    c.added++;
+  }
+  save();
+  setDevStatus(
+    c.added || c.dup || c.unknown.length
+      ? `Imported ${c.added} session(s)`
+        + (c.dup ? `, ${c.dup} already imported` : '')
+        + (c.unknown.length ? `, ${c.unknown.length} without a known time (placed approximately)` : '')
+      : 'Nothing new on the device.'
+  );
+  if(viaBle){
+    try{ await bleSend('CLEAR'); }catch(e){}       // free the device memory
+    try{ dev.dev.gatt.disconnect(); }catch(e){}
+  }
+  render();
+}
+
+function pasteImport(){
+  const ta = document.getElementById('devPaste');
+  if(!ta || !ta.value.trim()) return;
+  if(!DATA.subjects.length){ setDevStatus('Add a subject first (⚙ top right).'); return; }
+  const sel = document.getElementById('devSubject');
+  if(sel && sel.value) state.devSubjectId = sel.value;
+  dev.ctx = newImportCtx();
+  ta.value.split('\n').map(l=>l.trim()).filter(l=>l && l!=='END').forEach(devHandleLine);
+  devFinish(false);
+}
 
 /* ================= WEEKLY CALENDAR (inspo style) ================= */
 const DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
